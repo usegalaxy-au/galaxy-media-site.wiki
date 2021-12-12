@@ -2,7 +2,7 @@ Galaxy Media Site is a simple Django application that serves as a highly-maintai
 
 The site provides a means of hosting and updating News, Events, People and Notices related to the Galaxy instance, and can be served directly within the main Galaxy website's `welcome.html` page, embedded in an `<iframe>` element. Pages are designed to be fully navigable from the main Galaxy site, without disorienting users.
 
-In addition to editing site content through the admin panel, the site's HTML pages (e.g. T&Cs, data policy, landing page) can also be modified to suit your Galaxy instance.
+In addition to editing site content through the admin panel, the site's HTML pages (e.g. T&Cs, data policy, landing page) can also be modified to suit your Galaxy instance. If this is your intention, we suggest forking the repository so you can maintain your changes.
 
 This wiki provides documentation split into two parts:
 
