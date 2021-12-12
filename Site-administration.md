@@ -1,6 +1,3 @@
-# Site administration
----
-
 Administering content on the site is supposed to be intuitive, and most people will just need a brief overview to get started.
 However, there are a few topics that are worth describing in some detail:
 
