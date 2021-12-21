@@ -116,11 +116,11 @@ Manage Event entries - `/admin/event/events/`
 The way this is implemented is a bit hacky to be honest - it could be improved. But it's not hard to do. Just upload an image or two to the "Event images" field and enter image tags in the markdown like so:
 
 ```md
-![my image](img1)
+![my image](img1)  <!-- The first image in the "Event images" field-->
 
 Some content, blah blah blah
 
-![my image](img2)
+![my image](img2)  <!-- The second image in the "Event images" field -->
 ```
 
 Take note of the image order in the "Event images" upload field. The URI of the first image will be inserted into `[img1]`, and so on. They can be reference in any order in the body. By default, they are displayed with `width: 100%; height: auto;`. If you want something smaller just tag them with html instead and specify `width`:
