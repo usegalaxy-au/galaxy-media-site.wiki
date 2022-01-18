@@ -52,7 +52,7 @@ Set a Notice as "Enabled" to display it on the landing page:
 
 ![notice enabled on landing page](https://github.com/neoformit/galaxy-content-site/blob/2ca64145a399a907a14bf35eb1f3cfd41d7e1da9/.img/admin-notice-page.png)
 
-#### Fields
+### Fields
 
 - **Class**
 Notices have three "classes" that will affect the colour of the displayed notice:
@@ -72,72 +72,124 @@ This is where Galaxy team members can be added, to be displayed on a "people" pa
 
 ![People page](https://github.com/neoformit/galaxy-content-site/blob/2ca64145a399a907a14bf35eb1f3cfd41d7e1da9/.img/admin-people-page.png)
 
-Manage people entries - `/admin/people/person`
+Manage people entries in the admin panel - `/admin/people/person`
 
-#### Fields
+### Fields
 
 The usual "profile" fields: name, position, email, phone, location. First and last name are the only required fields.
 
-- **GitHub**: Personal GitHub username  (e.g. janesmith70)
-- **Gitter**: Gitter identity (e.g. janesmith70)
-- **Twitter**: Twitter handle (e.g. janesmith70)
+- **GitHub**: Personal GitHub username  (e.g. j`anesmith70`)
+- **Gitter**: Gitter identity (e.g. `janesmith70`)
+- **Twitter**: Twitter handle (e.g. `janesmith70`)
 - **Image**: upload a profile image
-- **Bio**: not currently displayed, but could be implemented in future
+- **Bio**: not currently displayed (for lack of space), but could be implemented in future
 
 ---
 
 ## Event posts
 
-This is the most elaborate entry - there are lots of attributes to capture. There is also a mechanism to upload images to be rendered into the body markdown in the Event form. When you logged in as an admin you will notice that the Event and News forms are accessible as buttons on public pages (public users do not see these links):
+Events have the most elaborate content entry as there are many of attributes to capture. There is also a mechanism to upload images to be rendered into the body markdown in the Event form. When you logged in as an admin you will notice that the Event and News forms are accessible as buttons on public pages (public users do not see these links):
 
 ![Events public list view](https://github.com/neoformit/galaxy-content-site/blob/2ca64145a399a907a14bf35eb1f3cfd41d7e1da9/.img/admin-events-page.png)
 
+<br>
+
+Internal Event entries link to an Event post page:
+
+![Events public post view](./.img/admin-event-post.png)
+
+<br>
 
 Manage Event entries - `/admin/event/events/`
 
 ![Events administration](https://github.com/neoformit/galaxy-content-site/blob/3f4c2295b54b5aac8666aa0cf8e4b44ea1f30f95/.img/admin-view-events.png)
 
-#### Fields
+### Fields
 
-- **Title**: title for the event (the only required field)
-- **Body**: the main content for the post, written as valid markdown
-- **Organiser name**: who is organising the event
-- **Organiser email**: a valid email address for users to make contact
+- **Title**: Title for the event (the only required field)
+- **Body**: The main content for the post, written as valid markdown
+- **Organiser name**: Who is organising the event
+- **Organiser email**: A valid email address for users to make contact
 - **Location**: Relational field. Pick an existing address or create a new one with the "+" button
-- **Timezone**: a valid Olson timezone (see [pytz package](https://pypi.org/project/pytz/) for reference)
+- **Timezone**: A valid Olson timezone (see [pytz package](https://pypi.org/project/pytz/) for reference)
 - **Date/time start/end**: Start and end of the event
-- **External**: A valid URL for external content, if hosted by someone else. Users will be directed here when they click on the event, so this replaces the body.
-- **Tags**: choose existing or create new. Tags will be rendered as icons in list view and coloured text in page view.
-- **Supporters**: choose existing or create new. Will display linked logos at the bottom of the page view.
+- **External**: A valid URL for external content, if hosted by another organisation. Users will be directed here when they click on the event (instead of a rendered "Event post" page), so this replaces the body.
+- **Tags**: Choose existing or create new. `Tags` will be rendered as icons in list view and as a coloured badge in page view.
+- **Supporters**: Choose existing or create new. `Supporters` will be rendered as linked logos at the bottom of the page view.
 - **Published**: Post will be visible to admins only until this is checked. This allows you to safely view and revise before publishing.
 - **Event images**: Upload images to be linked in the body markdown
 
-#### Images in markdown
+### Tagging images in markdown
 The way this is implemented is a bit hacky to be honest - it could be improved. But it's not hard to do. Just upload an image or two to the "Event images" field and enter image tags in the markdown like so:
 
 ```md
-![my image](img1)  <!-- The first image in the "Event images" field-->
+![my image](img1)  <!-- Will render the first image in the "Event images" field -->
 
 Some content, blah blah blah
 
-![my image](img2)  <!-- The second image in the "Event images" field -->
+![my image](img2)  <!-- Will render the second image in the "Event images" field -->
 ```
 
-Take note of the image order in the "Event images" upload field. The URI of the first image will be inserted into `[img1]`, and so on. They can be reference in any order in the body. By default, they are displayed with `width: 100%; height: auto;`. If you want something smaller just tag them with html instead and specify `width`:
+Take note of the image order in the "Event images" upload field. The URI of the first image will be inserted into `[img1]`, and so on. In the body, they can be reference multiple times and in any order. By default, they are displayed with `width: 100%; height: auto;`. If you need to specify the size, just tag them with HTML instead and specify a `width` attribute:
 
 ```html
-<img src="img1" width="200">
+<img src="img1" width="200">  <!-- Will render the first image in the "Event images" field -->
 ```
 
-After saving, you will notice that the `img1` tag has been replaced with a real URI.
+If you click "Save and continue", you will notice that the `img1` tag has been replaced with a real URI.
 
-**Watch out**: When modifying an Event and replacing/updating an existing image in "Event images", the old URI will not be replaced. You'll have to tag it in the body again (`img1`) for it to re-render.
+**Watch out**: When modifying an Event and replacing/updating an existing image in "Event images", the old URI will not be replaced. You'll have to tag it in the body again (`img1` etc.) for it to re-render.
 
 ---
 
-## News posts
+## News articles
+
+News posts copy much of their structure and logic from Events, but are simpler with fewer fields. They reuse the same `Tags` and `Supporters` objects from Events. As with the Events list page, you will find links to create and edit news posts if logged in as an admin.
+
+![News public list view](.img/admin-news-page.png)
+
+<br>
+
+Internal News items link to a News article page:
+
+![News public article view](.img/admin-news-article.png)
+
+<br>
+
+Manage News entries - `/admin/news/news/`
+
+![News administration](./.img/admin-view-news.png)
+
+### Fields
+
+- **Title**: Title for the News article (the only required field)
+- **Body**: The main content for the article, written as valid markdown (uses the same implementation as the Event body)
+- **External**: A valid URL for external content, if hosted by another organisation. Users will be directed here when they click on the news item (instead of a rendered "News article" page), so this replaces the body.
+- **Tags**: Choose existing or create new. `Tags` will be rendered as icons in list view and as a coloured badge in page view.
+- **Supporters**: Choose existing or create new. `Supporters` will be rendered as linked logos at the bottom of the page view.
+- **Published**: Post will be visible to admins only until this is checked. This allows you to safely view and revise before publishing.
+- **News images**: Upload images to be linked in the body markdown
 
 ---
 
 ## API tokens
+On Galaxy Australia we use a Jenkins task to create automated "Tool Update" news posts over the GMS API. This is currently the only API endpoint that the site exposes and can be used for this purpose only. In order to post successfully to the API, the request must include a token created in the GMS admin panel.
 
+Here's a mock example of how a `cron` job might look on the Galaxy Australia Jenkins server:
+
+```
+#! /bin/bash
+REPORT_DATE="$(date)"
+REPORT_FILE="${REPORT_DATE}-tool-updates.md"
+
+python create_my_tool_update.py > $REPORT_FILE
+
+if [ -f $REPORT_FILE ]; then
+  curl -X POST -d "api_token=${WEBSITE_API_TOKEN}&tool_update=true\
+&body=$(cat $REPORT_FILE)" https://site.usegalaxy.org.au/news/api/create
+else
+  echo "No report generated for $REPORT_DATE"
+fi
+```
+
+*N.B.* `WEBSITE_API_TOKEN` *should be set in the Jenkins credentials -* **DO NOT** *push this to a public git repository or you will compromise your API!*
