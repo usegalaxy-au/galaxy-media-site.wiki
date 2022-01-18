@@ -120,25 +120,58 @@ Manage Event entries in the Admin panel - `/admin/event/events/`
 - **Event images**: Upload images to be linked in the body markdown
 
 ### Tagging images in markdown
-The way this is implemented is *somewhat* hacky and could be improved (pull-requests welcome!). But it's not hard to do. Just upload an image or two to the "Event images" field and enter image tags in the markdown like so:
+The way this is implemented is *somewhat* hacky and could be improved. But it's not hard to do. Just upload an image or three to the "Event images" field and enter corresponding image tags in the body markdown like so:
 
 ```md
+# A great day to be alive
+
+Some content.
+
 ![my image](img1)  <!-- Will render the first image in the "Event images" field -->
 
-Some content, blah blah blah
+Some more content, blah blah blah.
 
 ![my image](img2)  <!-- Will render the second image in the "Event images" field -->
 ```
 
-Take note of the image order in the "Event images" upload field. The URI of the first image will be inserted into `[img1]`, and so on. In the body, they can be reference multiple times and in any order. By default, they are displayed with `width: 100%; height: auto;`. If you need to specify the size, just tag them with HTML instead and specify a `width` attribute:
+<br>
 
-```html
-<img src="img1" width="200">  <!-- Will render the first image in the "Event images" field -->
+This is also perfectly acceptable:
+
+```markdown
+# A great day to be alive
+
+Some content.
+
+![my image](img2)  <!-- Will render the second image in the "Event images" field -->
+
+Some more content, blah blah blah.
+
+![my image](img1)  <!-- Will render the first image in the "Event images" field -->
+
+Some bonus text before the same images are shown again, but this time make them smaller:
+
+<img src="img2" width="250"/>
+<img src="img1" width="250"/>
 ```
+
+Take note of the image order in the "Event images" upload field. The URI of the first image will be inserted into `[img1]`, and so on. In the body, they can be reference multiple times and in any order. By default, they are displayed with `width: 100%; height: auto;`. If you need to specify the size, just tag them with HTML instead and specify a `width` attribute, as shown in the last example.
 
 If you click "Save and continue", you will notice that the `img1` tag has been replaced with a real URI.
 
 **Watch out**: When modifying an Event and replacing/updating an existing image in "Event images", the old URI will not be replaced. You'll have to tag it in the body again (`img1` etc.) for it to re-render.
+
+**Preview your post**
+
+To preview the article before publishing, you can use of the markdown editor's "preview" icon - but be aware that this is a **very rough approximation** of how the article will render!
+
+A much more reliable way to sanity-check your post:
+
+1. Make sure that `Published` is unchecked
+1. Save the Event post form
+1. Back in Events list view (`/admin/events/event/`) open the "View page" link in a new browser tab/window
+1. As you edit and save the form, refresh the event post page and check the content
+1. When you are happy, check `Published` and save to publish the post
 
 ---
 
