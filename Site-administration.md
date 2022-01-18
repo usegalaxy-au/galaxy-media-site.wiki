@@ -19,6 +19,13 @@ However, there are a few topics that are worth describing in some detail:
 
 ---
 
+## Admin panel overview
+
+The admin panel (`/admin`) can be accessed from the navbar if you are logged in with a staff (aka admin) account. All content described on this Wiki page can be managed from the Admin panel through menu items:
+
+![Admin panel](.img/admin-panel.png)
+
+
 ## User management
 
 1. A superuser login should be created when the site is deployed for the first time. If there are no known admin logins to the site, you'll need to SSH into the server and create one on the command line. This will prompt you to enter a username and password for the new account:
@@ -202,6 +209,8 @@ Manage News entries - `/admin/news/news/`
 - **Supporters**: Choose existing or create new. `Supporters` will be rendered as linked logos at the bottom of the page view.
 - **Published**: Post will be visible to admins only until this is checked. This allows you to safely view and revise before publishing.
 - **News images**: Upload images to be linked in the body markdown
+
+For previewing a News post, refer to the above guide on Events posts.
 
 ---
 
