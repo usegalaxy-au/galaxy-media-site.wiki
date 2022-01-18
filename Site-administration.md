@@ -2,11 +2,10 @@ Administering content on the Galaxy Media Site (GMS) is supposed to be intuitive
 
 However, a few topics have details that are worth checking out for clarity:
 
-- Integrating with a Galaxy instance
-- Login and user management
-- News and Event entries
-- Markdown editing
-- Uploading images
+- [Integrating with a Galaxy instance](#integration-with-a-usegalaxy-instance)
+- [Login and user management](#login)
+- [News and Event entries](#event-posts)
+- [Markdown editing and uploading images](#tagging-images-in-markdown)
 
 ---
 
@@ -40,6 +39,14 @@ Galaxy website after interacting with GMS content (navbar):
 
 ---
 
+## Admin panel overview
+
+The admin panel (`/admin`) can be accessed from the navbar if you are logged in with a staff (aka admin) account. All content described on this Wiki page can be managed from the Admin panel through menu items:
+
+![Admin panel](.img/admin-panel.png)
+
+---
+
 ## Login
 
 1. You must be logged in with a staff account in order to view the Admin panel and update site content
@@ -48,15 +55,6 @@ Galaxy website after interacting with GMS content (navbar):
     - Links to edit content appear
     - Unpublished material is visible
 1. Log in and out with the link in the top-right corner of the site. The login link is barely visible until mouseover to reduce the likelihood of public users trying to log into the Admin panel.
-
----
-
-## Admin panel overview
-
-The admin panel (`/admin`) can be accessed from the navbar if you are logged in with a staff (aka admin) account. All content described on this Wiki page can be managed from the Admin panel through menu items:
-
-![Admin panel](.img/admin-panel.png)
-
 
 ## User management
 
