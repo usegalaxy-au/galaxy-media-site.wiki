@@ -10,12 +10,12 @@ However, there are a few topics that are worth describing in some detail:
 
 ## Login
 
-1. You must be logged in with a staff account in order to view the admin panel and update site content
+1. You must be logged in with a staff account in order to view the Admin panel and update site content
 1. While logged in, you may also notice some changes on the "public" site:
-    - An 'Admin' link appears in the navbar (access the admin panel)
+    - An 'Admin' link appears in the navbar (access the Admin panel)
     - Links to edit content appear
     - Unpublished material is visible
-1. Log in and out with the link in the top-right corner of the site. The login link is barely visible until mouseover to reduce the likelihood of public users trying to log into the admin panel.
+1. Log in and out with the link in the top-right corner of the site. The login link is barely visible until mouseover to reduce the likelihood of public users trying to log into the Admin panel.
 
 ---
 
@@ -27,7 +27,7 @@ However, there are a few topics that are worth describing in some detail:
     cd <site-root>/webapp
     python manage.py createsuperuser
     ```
-1. Once a superuser has logged into the site, creating a new user is easy in the admin panel:
+1. Once a superuser has logged into the site, creating a new user is easy in the Admin panel:
 
     ![add user form](https://github.com/neoformit/galaxy-content-site/blob/225ffcdc35a30ee6d74277672bbe2f040b9b5ace/.img/admin-add-user.png)
 
@@ -41,7 +41,7 @@ However, there are a few topics that are worth describing in some detail:
 
 Galaxy admins often wish to post notices on the landing page to inform users of new features, site maintenance etc.
 
-Notices can be managed through the Notice model in the admin panel - `/admin/home/notice/`
+Notices can be managed through the Notice model in the Admin panel - `/admin/home/notice/`
 
 - Create new Notices
 - Modify existing Notices
@@ -72,7 +72,7 @@ This is where Galaxy team members can be added, to be displayed on a "people" pa
 
 ![People page](https://github.com/neoformit/galaxy-content-site/blob/2ca64145a399a907a14bf35eb1f3cfd41d7e1da9/.img/admin-people-page.png)
 
-Manage people entries in the admin panel - `/admin/people/person`
+Manage people entries in the Admin panel - `/admin/people/person`
 
 ### Fields
 
@@ -100,7 +100,7 @@ Internal Event entries link to an Event post page:
 
 <br>
 
-Manage Event entries - `/admin/event/events/`
+Manage Event entries in the Admin panel - `/admin/event/events/`
 
 ![Events administration](https://github.com/neoformit/galaxy-content-site/blob/3f4c2295b54b5aac8666aa0cf8e4b44ea1f30f95/.img/admin-view-events.png)
 
@@ -120,7 +120,7 @@ Manage Event entries - `/admin/event/events/`
 - **Event images**: Upload images to be linked in the body markdown
 
 ### Tagging images in markdown
-The way this is implemented is a bit hacky to be honest - it could be improved. But it's not hard to do. Just upload an image or two to the "Event images" field and enter image tags in the markdown like so:
+The way this is implemented is *somewhat* hacky and could be improved (pull-requests welcome!). But it's not hard to do. Just upload an image or two to the "Event images" field and enter image tags in the markdown like so:
 
 ```md
 ![my image](img1)  <!-- Will render the first image in the "Event images" field -->
@@ -173,11 +173,11 @@ Manage News entries - `/admin/news/news/`
 ---
 
 ## API tokens
-On Galaxy Australia we use a Jenkins task to create automated "Tool Update" news posts over the GMS API. This is currently the only API endpoint that the site exposes and can be used for this purpose only. In order to post successfully to the API, the request must include a token created in the GMS admin panel.
+On Galaxy Australia we use a Jenkins task to create automated "Tool Update" news posts over the GMS API. This is currently the only API endpoint that the site exposes and can be used for this purpose only. In order to post successfully to the API, the request must include a token created in the GMS Admin panel.
 
 Here's a mock example of how a `cron` job might look on the Galaxy Australia Jenkins server:
 
-```
+```sh
 #! /bin/bash
 REPORT_DATE="$(date)"
 REPORT_FILE="${REPORT_DATE}-tool-updates.md"
@@ -193,3 +193,6 @@ fi
 ```
 
 *N.B.* `WEBSITE_API_TOKEN` *should be set in the Jenkins credentials -* **DO NOT** *push this to a public git repository or you will compromise your API!*
+
+For further reference, check out the code base for the
+[Galaxy Australia Jenkins server](https://github.com/usegalaxy-au/usegalaxy-au-tools).
