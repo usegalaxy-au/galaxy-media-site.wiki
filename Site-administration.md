@@ -86,11 +86,11 @@ Notices can be managed through the Notice model in the Admin panel - `/admin/hom
 
 ![notice list view](https://github.com/neoformit/galaxy-content-site/blob/2ca64145a399a907a14bf35eb1f3cfd41d7e1da9/.img/admin-view-notices.png)
 
-Set a Notice as "Enabled" to display it on the landing page. This one has `class` set to `info`, so it is styled green.
+Set a Notice as "Enabled" to display it on the landing page. This one has the `info` class, so it is styled green.
 
 ![notice enabled on landing page](https://github.com/neoformit/galaxy-content-site/blob/2ca64145a399a907a14bf35eb1f3cfd41d7e1da9/.img/admin-notice-page.png)
 
-You can enable and display multiple notices. This second one has the `danger` `class`:
+You can enable and display multiple notices, and they will be listed in the order they appear in the Admin panel list view. You can influence the order with the `order` field on the "Change Notice" form (see **Fields** below). The second Notice here has the `danger` class.
 
 ![multiple notices on landing page](.img/galaxy-landing-notices.png)
 
@@ -105,6 +105,8 @@ Notices have three "classes" that will affect the colour of the displayed notice
 - **Title**: a title to be displayed on the notice.
 - **Body**: a message for the body, written as valid markdown.
 - **Material icon**: a valid identifier for a Google Material Icons icon - this allows you to choose between thousands of icons to display beside the notice title. It takes a few seconds to [search and pick one](https://fonts.google.com/icons) - identifiers are shown below the icons.
+- **Enabled**: Enable a notice for it to be displayed at the top of the landing page.
+- **Order**: Multiple enabled notices can be shown in ascending numerical order, based on this value. If two notices share the same (or a blank) `order`, they will be ordered by their numerical ID (i.e. date of creation).
 
 ---
 
