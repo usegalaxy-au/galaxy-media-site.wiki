@@ -106,7 +106,7 @@ Notices have three "classes" that will affect the colour of the displayed notice
 - **Body**: a message for the body, written as valid markdown.
 - **Material icon**: a valid identifier for a Google Material Icons icon - this allows you to choose between thousands of icons to display beside the notice title. It takes a few seconds to [search and pick one](https://fonts.google.com/icons) - identifiers are shown below the icons.
 - **Enabled**: Enable a notice for it to be displayed at the top of the landing page.
-- **Order**: Multiple enabled notices can be shown in ascending numerical order, based on this value. If two notices share the same (or a blank) `order`, they will be ordered by their numerical ID (i.e. date of creation).
+- **Order**: Multiple enabled notices can be shown in ascending numerical order, based on this value. Notices with a blank `order` will be shown last.
 
 ---
 
