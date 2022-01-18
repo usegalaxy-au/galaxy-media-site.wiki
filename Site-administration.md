@@ -101,7 +101,7 @@ Events have the most elaborate content entry as there are many of attributes to 
 
 <br>
 
-Event items link to an Event post page:
+Event items link to an Event post view:
 
 ![Events public post view](./.img/admin-event-post.png)
 
@@ -129,7 +129,7 @@ Manage Event entries in the Admin panel - `/admin/event/events/`
 ### Tagging images in markdown
 The way this is implemented is *somewhat* hacky and could be improved. But it's not hard to do. Just upload an image or three to the "Event images" field and enter corresponding image tags in the body markdown like so:
 
-```md
+```markdown
 # A great day to be alive
 
 Some content.
@@ -184,7 +184,7 @@ A much more reliable way to sanity-check your post:
 
 ## News articles
 
-News posts copy much of their structure and logic from Events, but are simpler with fewer fields. They reuse the same `Tags` and `Supporters` objects from Events. As with the Events list page, you will find links to create and edit news posts if logged in as an admin.
+News posts copy much of their structure and logic from Events, but are simpler with fewer fields. They reuse the same `Tags` and `Supporters` objects from Events. As with the Events list view, you will find links to create and edit news posts if logged in as an admin.
 
 ![News public list view](.img/admin-news-page.png)
 
@@ -217,7 +217,11 @@ For previewing a News post, refer to the above guide on Events posts.
 ## API tokens
 On Galaxy Australia we use a Jenkins task to create automated "Tool Update" news posts over the GMS API. This is currently the only API endpoint that the site exposes and can be used for this purpose only. In order to post successfully to the API, the request must include a token created in the GMS Admin panel.
 
-Here's a mock example of how a `cron` job might look on the Galaxy Australia Jenkins server:
+As with all content in the admin panel you can create and delete them as you please - you likely only require one token but you may wish to rotate them periodically. The token can be viewed in plain text once you hit "Save and continue" on the "Create Token" form - please keep it very secret!
+
+Here's a mock example of how a `cron` job might look on the Galaxy Australia Jenkins server.
+
+*N.B.* `WEBSITE_API_TOKEN` *should be set in the Jenkins credentials -* **DO NOT** *push this to a public git repository or you will compromise your API!*
 
 ```sh
 #! /bin/bash
@@ -234,7 +238,5 @@ else
 fi
 ```
 
-*N.B.* `WEBSITE_API_TOKEN` *should be set in the Jenkins credentials -* **DO NOT** *push this to a public git repository or you will compromise your API!*
-
-For further reference, check out the code base for the
+For further reference, have a look at the code repository for the
 [Galaxy Australia Jenkins server](https://github.com/usegalaxy-au/usegalaxy-au-tools).
