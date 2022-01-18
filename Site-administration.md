@@ -40,7 +40,7 @@ The admin panel (`/admin`) can be accessed from the navbar if you are logged in 
 
 1. Users can be easily created, updated and deleted from within this page (including password reset).
 1. Ensure that you select the "Staff" option, and select either specific permissions or "Superuser" status.
-1. Superusers can update anyone's password from within here, so trust is essential!
+1. Superusers can delete any user or change their passwords from within here, so mutual trust is essential!
 
 ---
 
@@ -67,8 +67,8 @@ Notices have three "classes" that will affect the colour of the displayed notice
     - Warning
     - Danger
 
-- **Title**: a title to be displayed on the notice
-- **Body**: a message for the body, written as valid markdown
+- **Title**: a title to be displayed on the notice.
+- **Body**: a message for the body, written as valid markdown.
 - **Material icon**: a valid identifier for a Google Material Icons icon - this allows you to choose between thousands of icons to display beside the notice title. It takes a few seconds to [search and pick one](https://fonts.google.com/icons) - identifiers are shown below the icons.
 
 ---
@@ -85,11 +85,11 @@ Manage people entries in the Admin panel - `/admin/people/person`
 
 The usual "profile" fields: name, position, email, phone, location. First and last name are the only required fields.
 
-- **GitHub**: Personal GitHub username  (e.g. j`anesmith70`)
-- **Gitter**: Gitter identity (e.g. `janesmith70`)
-- **Twitter**: Twitter handle (e.g. `janesmith70`)
-- **Image**: upload a profile image
-- **Bio**: not currently displayed (for lack of space), but could be implemented in future
+- **GitHub**: Personal GitHub username  (e.g. j`anesmith70`).
+- **Gitter**: Gitter identity (e.g. `janesmith70`).
+- **Twitter**: Twitter handle (e.g. `janesmith70`).
+- **Image**: upload a profile image.
+- **Bio**: not currently displayed (for lack of space), but could be implemented in future.
 
 ---
 
@@ -101,7 +101,7 @@ Events have the most elaborate content entry as there are many of attributes to 
 
 <br>
 
-Internal Event entries link to an Event post page:
+Event items link to an Event post page:
 
 ![Events public post view](./.img/admin-event-post.png)
 
@@ -113,18 +113,18 @@ Manage Event entries in the Admin panel - `/admin/event/events/`
 
 ### Fields
 
-- **Title**: Title for the event (the only required field)
-- **Body**: The main content for the post, written as valid markdown
-- **Organiser name**: Who is organising the event
-- **Organiser email**: A valid email address for users to make contact
-- **Location**: Relational field. Pick an existing address or create a new one with the "+" button
-- **Timezone**: A valid Olson timezone (see [pytz package](https://pypi.org/project/pytz/) for reference)
-- **Date/time start/end**: Start and end of the event
-- **External**: A valid URL for external content, if hosted by another organisation. Users will be directed here when they click on the event (instead of a rendered "Event post" page), so this replaces the body.
-- **Tags**: Choose existing or create new. `Tags` will be rendered as icons in list view and as a coloured badge in page view.
+- **Title**: Title for the event (the only required field).
+- **Body**: The main content for the post, written as valid markdown.
+- **Organiser name**: Who is organising the event.
+- **Organiser email**: A valid email address for users to make contact.
+- **Location**: Relational field. Pick an existing address or create a new one with the "+" button.
+- **Timezone**: A valid Olson timezone (see [pytz package](https://pypi.org/project/pytz/) for reference).
+- **Date/time start/end**: Start and end of the event. Please check that this renders as expected before publishing.
+- **External**: A valid URL for external content, if hosted by another organisation. Users will be directed here when they click on the event (instead of an internal "Event post" page), so this makes most other fields redundant (`body`, `location`, `Timezone`, `Supporters`, `Published`, `Event images`).
+- **Tags**: Choose existing or create new. `Tags` will be rendered as icons in list view and a coloured badge in page view.
 - **Supporters**: Choose existing or create new. `Supporters` will be rendered as linked logos at the bottom of the page view.
 - **Published**: Post will be visible to admins only until this is checked. This allows you to safely view and revise before publishing.
-- **Event images**: Upload images to be linked in the body markdown
+- **Event images**: Upload images to be linked in the body markdown.
 
 ### Tagging images in markdown
 The way this is implemented is *somewhat* hacky and could be improved. But it's not hard to do. Just upload an image or three to the "Event images" field and enter corresponding image tags in the body markdown like so:
@@ -202,13 +202,13 @@ Manage News entries - `/admin/news/news/`
 
 ### Fields
 
-- **Title**: Title for the News article (the only required field)
-- **Body**: The main content for the article, written as valid markdown (uses the same implementation as the Event body)
+- **Title**: Title for the News article (the only required field).
+- **Body**: The main content for the article, written as valid markdown (uses the same implementation as the Event body).
 - **External**: A valid URL for external content, if hosted by another organisation. Users will be directed here when they click on the news item (instead of a rendered "News article" page), so this replaces the body.
 - **Tags**: Choose existing or create new. `Tags` will be rendered as icons in list view and as a coloured badge in page view.
 - **Supporters**: Choose existing or create new. `Supporters` will be rendered as linked logos at the bottom of the page view.
 - **Published**: Post will be visible to admins only until this is checked. This allows you to safely view and revise before publishing.
-- **News images**: Upload images to be linked in the body markdown
+- **News images**: Upload images to be linked in the body markdown.
 
 For previewing a News post, refer to the above guide on Events posts.
 
