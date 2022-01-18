@@ -1,10 +1,42 @@
-Administering content on the site is supposed to be intuitive, and most people will just need a brief overview to get started.
-However, there are a few topics that are worth describing in some detail:
+Administering content on the Galaxy Media Site (GMS) is supposed to be intuitive. A brief overview should be enough to get started - so feel free to skim!
 
+However, a few topics have details that are worth checking out for clarity:
+
+- Integrating with a Galaxy instance
 - Login and user management
 - News and Event entries
 - Markdown editing
 - Uploading images
+
+---
+
+## Integration with a UseGalaxy instance
+
+The easiest way to point to the GMS landing page from within a Galaxy server instance is using an `<iframe>` element in the site's `welcome.html` template. This can be implemented either in a fork of `galaxyproject/galaxy` or an Ansible playbook which deploys `galaxyproject/galaxy` directly.
+
+Here's an example:
+
+```html
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head></head>
+
+<body>
+    <iframe src="my-gms.com/landing" style="width: 100%; height: 100%; border: 0; top: 0; left: 0; position: absolute;">
+    </iframe>
+</body>
+</html>
+```
+
+Note that you should point to `mysite.com/landing` to default to a landing page without the navbar - users will still see a nested navbar if they click GMS content. If they refresh the (Galaxy) webpage, the navbar will disappear again. Clicking on an external link will open a new tab - this avoids a lot of confusion in the Galaxy UI.
+
+Galaxy website on default `/landing` page (no navbar):
+
+![Galaxy default landing page](.img/galaxy-landing-default.png)
+
+Galaxy website after interacting with GMS content (navbar):
+
+![Galaxy landing page after interaction](.img/galaxy-landing-click.png)
 
 ---
 
@@ -215,13 +247,13 @@ For previewing a News post, refer to the above guide on Events posts.
 ---
 
 ## API tokens
-On Galaxy Australia we use a Jenkins task to create automated "Tool Update" news posts over the GMS API. This is currently the only API endpoint that the site exposes and can be used for this purpose only. In order to post successfully to the API, the request must include a token created in the GMS Admin panel.
+On Galaxy Australia we use a Jenkins task to create automated "Tool Update" news posts over the GMS API. This is currently the only API endpoint that the site exposes and can be used for this purpose only. In order to post successfully to the API, the request must include a token created in the GMS Admin panel in a post request to `mysite.com/news/api/create`.
 
-As with all content in the admin panel you can create and delete them as you please - you likely only require one token but you may wish to rotate them periodically. The token can be viewed in plain text once you hit "Save and continue" on the "Create Token" form - please keep it very secret!
+As with all content in the admin panel you can create and delete API Tokens as you please - you likely only require one token but you may wish to rotate them periodically. The token can be viewed in plain text once you hit "Save and continue" on the "Create Token" form - please keep it very secret!
 
-Here's a mock example of how a `cron` job might look on the Galaxy Australia Jenkins server.
+Here's a mock example of how a Cron job might look on the Galaxy Australia Jenkins server:
 
-*N.B.* `WEBSITE_API_TOKEN` *should be set in the Jenkins credentials -* **DO NOT** *push this to a public git repository or you will compromise your API!*
+*N.B.* `WEBSITE_API_TOKEN` *should be set in the Jenkins credentials -* **DO NOT** *push this to a public git repository or you will compromise your GMS API!*
 
 ```sh
 #! /bin/bash
