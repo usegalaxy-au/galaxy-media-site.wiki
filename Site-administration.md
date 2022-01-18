@@ -11,9 +11,9 @@ However, a few topics have details that are worth checking out for clarity:
 
 ## Integration with a UseGalaxy instance
 
-The easiest way to point to the GMS landing page from within a Galaxy server instance is using an `<iframe>` element in the site's `welcome.html` template. This can be implemented either in a fork of `galaxyproject/galaxy` or an Ansible playbook which deploys `galaxyproject/galaxy` directly.
+The easiest way to point to the GMS landing page from within a Galaxy server instance is using an `<iframe>` element in the `welcome.html` template. This can be implemented either in a fork of `galaxyproject/galaxy` or, more properly, an Ansible playbook which deploys a `galaxyproject/galaxy` release directly. Check out the [Galaxy admin docs](https://training.galaxyproject.org/training-material/topics/admin/tutorials/ansible-galaxy/tutorial.html) for more details on `welcome.html`
 
-Here's an example:
+Here's an example `welcome.html`, assuming you host your GMS under the domain `mysite.com`:
 
 ```html
 <!DOCTYPE html>
@@ -21,7 +21,7 @@ Here's an example:
 <head></head>
 
 <body>
-    <iframe src="my-gms.com/landing" style="width: 100%; height: 100%; border: 0; top: 0; left: 0; position: absolute;">
+    <iframe src="https://mysite.com/landing" style="width: 100%; height: 100%; border: 0; top: 0; left: 0; position: absolute;">
     </iframe>
 </body>
 </html>
@@ -29,11 +29,11 @@ Here's an example:
 
 Note that you should point to `mysite.com/landing` to default to a landing page without the navbar - users will still see a nested navbar if they click GMS content. If they refresh the (Galaxy) webpage, the navbar will disappear again. Clicking on an external link will open a new tab - this avoids a lot of confusion in the Galaxy UI.
 
-Galaxy website on default `/landing` page (no navbar):
+### Galaxy website on default `/landing` page (nested navbar hidden):
 
 ![Galaxy default landing page](.img/galaxy-landing-default.png)
 
-Galaxy website after interacting with GMS content (navbar):
+### Galaxy website after interacting with GMS content (nested navbar):
 
 ![Galaxy landing page after interaction](.img/galaxy-landing-click.png)
 
@@ -68,7 +68,7 @@ The admin panel (`/admin`) can be accessed from the navbar if you are logged in 
 
     ![add user form](https://github.com/neoformit/galaxy-content-site/blob/225ffcdc35a30ee6d74277672bbe2f040b9b5ace/.img/admin-add-user.png)
 
-1. Users can be easily created, updated and deleted from within this page (including password reset).
+1. Users can be easily created, updated and deleted from within this page (including password change).
 1. Ensure that you select the "Staff" option, and select either specific permissions or "Superuser" status.
 1. Superusers can delete any user or change their passwords from within here, so mutual trust is essential!
 
@@ -81,13 +81,18 @@ Galaxy admins often wish to post notices on the landing page to inform users of 
 Notices can be managed through the Notice model in the Admin panel - `/admin/home/notice/`
 
 - Create new Notices
-- Modify existing Notices
+- Modify and recycle existing Notices
+- Switch Notice state between "enabled" and "disabled"
 
 ![notice list view](https://github.com/neoformit/galaxy-content-site/blob/2ca64145a399a907a14bf35eb1f3cfd41d7e1da9/.img/admin-view-notices.png)
 
-Set a Notice as "Enabled" to display it on the landing page:
+Set a Notice as "Enabled" to display it on the landing page. This one has `class` set to `info`, so it is styled green.
 
 ![notice enabled on landing page](https://github.com/neoformit/galaxy-content-site/blob/2ca64145a399a907a14bf35eb1f3cfd41d7e1da9/.img/admin-notice-page.png)
+
+You can enable and display multiple notices. This second one has the `danger` `class`:
+
+![multiple notices on landing page](.img/galaxy-landing-notices.png)
 
 ### Fields
 
@@ -131,13 +136,13 @@ Events have the most elaborate content entry as there are many of attributes to 
 
 <br>
 
-Event items link to an Event post view:
+### Event items link to an Event post view:
 
 ![Events public post view](./.img/admin-event-post.png)
 
 <br>
 
-Manage Event entries in the Admin panel - `/admin/event/events/`
+### Manage Event entries in the Admin panel - `/admin/event/events/`
 
 ![Events administration](https://github.com/neoformit/galaxy-content-site/blob/3f4c2295b54b5aac8666aa0cf8e4b44ea1f30f95/.img/admin-view-events.png)
 
@@ -220,13 +225,13 @@ News posts copy much of their structure and logic from Events, but are simpler w
 
 <br>
 
-Internal News items link to a News article page:
+### Internal News items link to a News article page:
 
 ![News public article view](.img/admin-news-article.png)
 
 <br>
 
-Manage News entries - `/admin/news/news/`
+### Manage News entries in the Admin panel - `/admin/news/news/`
 
 ![News administration](./.img/admin-view-news.png)
 
