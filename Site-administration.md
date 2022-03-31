@@ -11,7 +11,7 @@ However, a few topics have details that are worth checking out for clarity:
 
 ## Integration with a UseGalaxy instance
 
-The easiest way to point to the GMS landing page from within a Galaxy server instance is using an `<iframe>` element in the `welcome.html` template. This can be implemented either in a fork of `galaxyproject/galaxy` or, more properly, an Ansible playbook which deploys a `galaxyproject/galaxy` release directly. Check out the [Galaxy admin docs](https://training.galaxyproject.org/training-material/topics/admin/tutorials/ansible-galaxy/tutorial.html) for more details on `welcome.html`
+The easiest way to point to the GMS landing page from within a Galaxy server instance is using an `<iframe>` element in the `welcome.html` template. This can be implemented either in a clone of `galaxyproject/galaxy` or, more properly, an Ansible playbook which deploys a specific `galaxyproject/galaxy` release. Check out the [Galaxy admin docs](https://training.galaxyproject.org/training-material/topics/admin/tutorials/ansible-galaxy/tutorial.html) for more details on `welcome.html`.
 
 Here's an example `welcome.html`, assuming you host your GMS under the domain `mysite.com`:
 
@@ -21,21 +21,15 @@ Here's an example `welcome.html`, assuming you host your GMS under the domain `m
 <head></head>
 
 <body>
-    <iframe src="https://mysite.com/landing" style="width: 100%; height: 100%; border: 0; top: 0; left: 0; position: absolute;">
+    <iframe src="https://mysite.com" style="width: 100%; height: 100%; border: 0; top: 0; left: 0; position: absolute;">
     </iframe>
 </body>
 </html>
 ```
 
-Note that you should point to `mysite.com/landing` to default to a landing page without the navbar - users will still see a nested navbar if they click GMS content. If they refresh the (Galaxy) webpage, the navbar will disappear again. Clicking on an external link will open a new tab - this avoids a lot of confusion in the Galaxy UI.
+### GMS embedded in a Galaxy instance:
 
-### Galaxy website on default `/landing` page (nested navbar hidden):
-
-![Galaxy default landing page](.img/galaxy-landing-default.png)
-
-### Galaxy website after interacting with GMS content (nested navbar):
-
-![Galaxy landing page after interaction](.img/galaxy-landing-click.png)
+![Galaxy default landing page](.img/galaxy-gms-landing.png)
 
 ---
 
@@ -50,11 +44,14 @@ The admin panel (`/admin`) can be accessed from the navbar if you are logged in 
 ## Login
 
 1. You must be logged in with a staff account in order to view the Admin panel and update site content
+
 1. While logged in, you may also notice some changes on the "public" site:
     - An 'Admin' link appears in the navbar (access the Admin panel)
-    - Links to edit content appear
-    - Unpublished material is visible
-1. Log in and out with the link in the top-right corner of the site. The login link is barely visible until mouseover to reduce the likelihood of public users trying to log into the Admin panel.
+    - Links to edit content appear on public pages
+    - Unpublished content is visible on public pages (with a red 'invisible' icon)
+
+
+3. Log in and out with the link in the top-right corner of the site. The login link is **barely visible** until mouseover to reduce the likelihood of public users trying to log into the Admin panel. It is also **only visible when viewing the site directly** (i.e. not through a Galaxy `iframe`)
 
 ## User management
 
@@ -64,9 +61,9 @@ The admin panel (`/admin`) can be accessed from the navbar if you are logged in 
     cd <site-root>/webapp
     python manage.py createsuperuser
     ```
-1. Once a superuser has logged into the site, creating a new user is easy in the Admin panel:
+1. Once logged into the site as a superuser, creating more users is easy in the Admin panel:
 
-    ![add user form](https://github.com/neoformit/galaxy-content-site/blob/225ffcdc35a30ee6d74277672bbe2f040b9b5ace/.img/admin-add-user.png)
+    ![add user form](.img/admin-add-user.png)
 
 1. Users can be easily created, updated and deleted from within this page (including password change).
 1. Ensure that you select the "Staff" option, and select either specific permissions or "Superuser" status.
@@ -84,29 +81,59 @@ Notices can be managed through the Notice model in the Admin panel - `/admin/hom
 - Modify and recycle existing Notices
 - Switch Notice state between "enabled" and "disabled"
 
-![notice list view](https://github.com/neoformit/galaxy-content-site/blob/2ca64145a399a907a14bf35eb1f3cfd41d7e1da9/.img/admin-view-notices.png)
+![notice list view](.img/admin-notice-list.png)
 
-Set a Notice as "Enabled" to display it on the landing page. This one has the `info` class, so it is styled green.
+<br>
 
-![notice enabled on landing page](https://github.com/neoformit/galaxy-content-site/blob/2ca64145a399a907a14bf35eb1f3cfd41d7e1da9/.img/admin-notice-page.png)
+Set a Notice as "Enabled" to display it on the landing page. This one has the `info` class, so it is styled blue.
+
+![notice enabled on landing page](.img/galaxy-landing-notice.png)
+
+<br>
 
 You can enable and display multiple notices, and they will be listed in the order they appear in the Admin panel list view. You can influence the order with the `order` field on the "Change Notice" form (see **Fields** below). The second Notice here has the `danger` class.
 
 ![multiple notices on landing page](.img/galaxy-landing-notices.png)
 
-### Fields
+<br>
 
-- **Class**
-Notices have three "classes" that will affect the colour of the displayed notice:
+Often you will want to show a banner-style image as a notice (see "Media Images" to upload an image). In this case you probably want to omit the class and title and style the image in an HTML tag:
+
+![add an image as a notice](.img/admin-image-notice.png)
+
+<br>
+
+...results in:
+
+![an image displayed in a notice](.img/galaxy-landing-notice-image.png)
+
+
+### Field reference
+
+- **Class**: Notices have four "classes" that will affect the colour of the displayed notice:
     - Info
     - Warning
     - Danger
+    - None (no styling applied)
+
 
 - **Title**: a title to be displayed on the notice.
+- **Display title**: For displaying an image only, uncheck this option to hide the title.
 - **Body**: a message for the body, written as valid markdown.
-- **Material icon**: a valid identifier for a Google Material Icons icon - this allows you to choose between thousands of icons to display beside the notice title. It takes a few seconds to [search and pick one](https://fonts.google.com/icons) - identifiers are shown below the icons.
+- **Material icon**: a valid identifier for a Google Material Icons icon - this allows you to choose between thousands of icons to display beside the notice title. It takes just a few seconds to [search and pick one](https://fonts.google.com/icons) - identifiers are shown below the icons.
 - **Enabled**: Enable a notice for it to be displayed at the top of the landing page.
 - **Order**: Multiple enabled notices can be shown in ascending numerical order, based on this value. Notices with a blank `order` will be shown last.
+- **Published**: Notices will be visible to admins only until this is checked. This allows you to safely view and revise content before publishing.
+
+---
+
+## Media Images
+
+These were created specifically for uploading images to be hosted by GMS. After uploading an image, it will be listed with a URI that you can reference the image with.
+
+If you want to add an image to some markdown, you can upload it here first. This is useful for Notice images if an online source for your image doesn't exist. You could also use them for a frequently used Event or News image, so you can upload once and reference many times throughout the site.
+
+Of course, you can upload images on GMS and reference them anywhere, like in an email body or a Github page. Just reference them as `<SITE_URL>/media/uploads/images/myimage.png`.
 
 ---
 
@@ -114,19 +141,21 @@ Notices have three "classes" that will affect the colour of the displayed notice
 
 This is where Galaxy team members can be added, to be displayed on a "people" page of the media site:
 
-![People page](https://github.com/neoformit/galaxy-content-site/blob/2ca64145a399a907a14bf35eb1f3cfd41d7e1da9/.img/admin-people-page.png)
+![People page](.img/people-page.png)
 
 Manage people entries in the Admin panel - `/admin/people/person`
 
-### Fields
+### Field reference
 
-The usual "profile" fields: name, position, email, phone, location. First and last name are the only required fields.
+The usual "profile" fields: name, position, email, location. First and last name are the only required fields.
 
-- **GitHub**: Personal GitHub username  (e.g. j`anesmith70`).
+- **GitHub**: Personal GitHub username  (e.g. `janesmith70`).
 - **Gitter**: Gitter identity (e.g. `janesmith70`).
 - **Twitter**: Twitter handle (e.g. `janesmith70`).
 - **Image**: upload a profile image.
-- **Bio**: not currently displayed (for lack of space), but could be implemented in future.
+- **Bio**: not currently displayed (for lack of UI space), but could be implemented in future.
+- **Ranking**: Defaults to 99. If you wish to manually order the appearance of people, set their ranking to a lower number to make them appear first.
+- **Image**: Make sure the image is roughly square and at least 300px wide!
 
 ---
 
@@ -134,7 +163,7 @@ The usual "profile" fields: name, position, email, phone, location. First and la
 
 Events have the most elaborate content entry as there are many of attributes to capture. There is also a mechanism to upload images to be rendered into the body markdown in the Event form. When you logged in as an admin you will notice that the Event and News forms are accessible as buttons on public pages (public users do not see these links):
 
-![Events public list view](https://github.com/neoformit/galaxy-content-site/blob/2ca64145a399a907a14bf35eb1f3cfd41d7e1da9/.img/admin-events-page.png)
+![Events public list view](.img/admin-events-page.png)
 
 <br>
 
@@ -146,9 +175,9 @@ Events have the most elaborate content entry as there are many of attributes to 
 
 ### Manage Event entries in the Admin panel - `/admin/event/events/`
 
-![Events administration](https://github.com/neoformit/galaxy-content-site/blob/3f4c2295b54b5aac8666aa0cf8e4b44ea1f30f95/.img/admin-view-events.png)
+![Events administration](.img/admin-events-list.png)
 
-### Fields
+### Field reference
 
 - **Title**: Title for the event (the only required field).
 - **Body**: The main content for the post, written as valid markdown.
@@ -157,7 +186,7 @@ Events have the most elaborate content entry as there are many of attributes to 
 - **Location**: Relational field. Pick an existing address or create a new one with the "+" button.
 - **Timezone**: A valid Olson timezone (see [pytz package](https://pypi.org/project/pytz/) for reference).
 - **Date/time start/end**: Start and end of the event. Please check that this renders as expected before publishing.
-- **External**: A valid URL for external content, if hosted by another organisation. Users will be directed here when they click on the event (instead of an internal "Event post" page), so this makes most other fields redundant (`body`, `location`, `Timezone`, `Supporters`, `Published`, `Event images`).
+- **External**: A valid URL for external content, if hosted by another organisation. Users will be directed here when they click on the event (instead of an internal "Event post" page), so this makes most other fields redundant (`body`, `location`, `Timezone`, `Supporters`, `Event images`).
 - **Tags**: Choose existing or create new. `Tags` will be rendered as icons in list view and a coloured badge in page view.
 - **Supporters**: Choose existing or create new. `Supporters` will be rendered as linked logos at the bottom of the page view.
 - **Published**: Post will be visible to admins only until this is checked. This allows you to safely view and revise before publishing.
@@ -171,11 +200,11 @@ The way this is implemented is *somewhat* hacky and could be improved. But it's 
 
 Some content.
 
-![my image](img1)  <!-- Will render the first image in the "Event images" field -->
+![my image](img1)  <!-- This will render the first image from the "Event images" field -->
 
 Some more content, blah blah blah.
 
-![my image](img2)  <!-- Will render the second image in the "Event images" field -->
+![my image](img2)  <!-- This will render the second image in the "Event images" field -->
 ```
 
 <br>
@@ -199,11 +228,11 @@ Some bonus text before the same images are shown again, but this time make them 
 <img src="img1" width="250"/>
 ```
 
-Take note of the image order in the "Event images" upload field. The URI of the first image will be inserted into `[img1]`, and so on. In the body, they can be reference multiple times and in any order. By default, they are displayed with `width: 100%; height: auto;`. If you need to specify the size, just tag them with HTML instead and specify a `width` attribute, as shown in the last example.
+Take note of the image order in the "Event images" upload field. The URI of the first image will be inserted into `[img1]`, and so on. In the body, they can be reference multiple times and in any order. By default, they are displayed with `width: 100%; height: auto;`. If you need to specify the size, just tag them as a HTML `<img>` instead and specify a `width` attribute, as shown in the last example.
 
 If you click "Save and continue", you will notice that the `img1` tag has been replaced with a real URI.
 
-**Watch out**: When modifying an Event and replacing/updating an existing image in "Event images", the old URI will not be replaced. You'll have to tag it in the body again (`img1` etc.) for it to re-render.
+**Watch out**: When modifying an Event and replacing/updating an existing "Event image", the old URI will not be replaced. You'll have to tag it in the body again (`img1` etc.) for it to re-render.
 
 **Preview your post**
 
@@ -212,8 +241,8 @@ To preview the article before publishing, you can use of the markdown editor's "
 A much more reliable way to sanity-check your post:
 
 1. Make sure that `Published` is unchecked
-1. Save the Event post form
-1. Back in Events list view (`/admin/events/event/`) open the "View page" link in a new browser tab/window
+1. Click "Save and continue editing"
+1. In a new tab, open the Events list view (`/admin/events/event/`) and click on "View page" for your new post.
 1. As you edit and save the form, refresh the event post page and check the content
 1. When you are happy, check `Published` and save to publish the post
 
@@ -237,7 +266,7 @@ News posts copy much of their structure and logic from Events, but are simpler w
 
 ![News administration](./.img/admin-view-news.png)
 
-### Fields
+### Field reference
 
 - **Title**: Title for the News article (the only required field).
 - **Body**: The main content for the article, written as valid markdown (uses the same implementation as the Event body).
