@@ -1,5 +1,0 @@
-[Home](https://github.com/usegalaxy-au/galaxy-media-site/wiki)
-[Administration](https://github.com/usegalaxy-au/galaxy-media-site/wiki/Administration)
-[Development - overview](https://github.com/usegalaxy-au/galaxy-media-site/wiki/Development-overview)
-[Development - frontend](https://github.com/usegalaxy-au/galaxy-media-site/wiki/Development-frontend)
-[Development - backend](https://github.com/usegalaxy-au/galaxy-media-site/wiki/Development-backend)
