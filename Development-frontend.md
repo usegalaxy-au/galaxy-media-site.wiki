@@ -33,7 +33,8 @@ After rendering, the response to a user might look like this:
 
 Check the full
 [Django template language reference](https://docs.djangoproject.com/en/4.0/ref/templates/language/)
-for everything you need to know.
+for everything you need to know. It's similar to Jinja2, which is also used in
+other places in the Galaxy Project (e.g Ansible templates).
 
 More on [template variables](#template-variables) later.
 
@@ -171,7 +172,7 @@ You are relying on the backend developer (which may also be you) to pass these
 variables to the template. This happens in the `appname/view.py` file.
 
 For the "car" example shown previously, the `views.py` function might pass the
-`car` data to the template like this:
+`car` data to a template like this:
 
 ```py
 return render(request, 'home/cars.html', {
