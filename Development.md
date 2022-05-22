@@ -31,9 +31,9 @@ learn and is used for several satellite projects in the Galaxy Project.
 
 ### Contributing
 
-- All code should be formatted to PEP8
+- Please format all Python code to PEP8
 - Fork, branch and make a pull request
-- Currently there are no tests, but we should aspire to getting some coverage in each app's `test.py`
+- Currently there are no tests, but we should aspire to getting some coverage in the `tests.py` for each app
 
 
 ### Application overview
