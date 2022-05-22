@@ -38,8 +38,11 @@ learn and is used for several satellite projects in the Galaxy Project.
 
 ### Application overview
 
+Django project root: `galaxy-media-site/webapp`
+
 Like most modern Django projects, the backend has been split into apps to separate
-the logic and make it easier to navigate. There is a folder for each:
+the logic and make it easier to navigate. App folders can be found in the
+project root:
 
 - `home`
 - `events`
@@ -49,6 +52,7 @@ the logic and make it easier to navigate. There is a folder for each:
 There is also a `utils` folder for general utilities that don't belong to any
 particular app and are reused throughout the project.
 
+---
 
 ### Dev setup
 
