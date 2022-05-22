@@ -82,17 +82,60 @@ postgres=# GRANT ALL PRIVILEGES ON DATABASE webapp TO webapp;
 
 **Environment**
 Finally, the application needs a `.env` file for some credentials. Copy
-`.env.sample` to `.env` and modify to set credentials for the database you just
-created:
+`.env.sample` to `.env` and modify to set credentials for your environment:
 
 ```
+# For local dev you can just leave this as it is
+DJANGO_SECRET_KEY="secret"
+
+# Match the Django dev server:
+HOSTNAME=127.0.0.1:8000
+
+# Match the DB you just created:
 DB_NAME=webapp
 DB_USER=webapp
 DB_PASSWORD="secret"
+
+# Delete these unless you have a need to set them:
+RECAPTCHA_SITE_KEY=
+RECAPTCHA_SECRET_KEY=
+SLACK_API_URL=https://hooks.slack.com/services/<XXXXX>/<XXXXX>/<XXXXX>
+SLACK_API_KEY=xoxb-XXXXX
+SLACK_CHANNEL_ID=XXXXXXXXX
+SLACK_MENTION_USER_ID=UXXXXXXXXX
+
+# I suggest setting these to point to a Mailtrap.io instance:
+MAIL_SMTP_PORT=25
+MAIL_HOSTNAME=mail.mysite.com
+MAIL_SMTP_USERNAME=admin
+MAIL_SMTP_PASSWORD=secret
+
+# Can just leave these
+MAIL_FROM_ADDRESS=noreply@mysite.com
+MAIL_TO_ADDRESS=helpdesk@mysite.com
+MAIL_USE_TLS=true
 ```
 
-- Delete the fields for `RECAPTCHA`
-- Delete the fields for `SLACK` (unless you want to play with Slack notifications)
-- Set the `MAIL` field to something useful - I suggest setting up a
-  [Mailtrap.io](https://mailtrap.io)
-  account and using that.
+For testing mail in dev, a
+[Mailtrap.io](https://mailtrap.io)
+account is very useful and takes 5 minutes to set up.
+
+**Migrate and run**
+
+```
+# Migrate the blank database with the GMS schema
+python manage.py migrate
+
+# Run a development server and check it out in a browser
+python manage.py runserver
+
+# For static file serving, you may need to run with insecure:
+python manage.py runserver --insecure
+```
+
+At this point the application should run, but the database will be empty.
+We would like to create a seeder to populate the DB at some point but the site
+should be functional without any data. You can create content using the
+[admin panel](https://github.com/usegalaxy-au/galaxy-media-site/wiki/Administration#admin-panel-overview)
+once you have created an logged in with a
+[superuser account](https://github.com/usegalaxy-au/galaxy-media-site/wiki/Administration#user-management).
