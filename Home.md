@@ -5,5 +5,5 @@ The site provides a means of hosting and updating News, Events, People and Notic
 In addition to editing site content through the admin panel, the site's HTML pages (e.g. T&Cs, data policy, landing page) can also be modified to suit your Galaxy instance. If this is your intention, we suggest forking the repository so you can maintain your changes.
 
 This wiki provides documentation for
-[Galaxy administrators](https://github.com/neoformit/galaxy-content-site/wiki/Site-administration).
-<!-- and [developers](https://github.com/neoformit/galaxy-content-site/wiki/development). -->
+[Galaxy administrators](https://github.com/usegalaxy-au/galaxy-media-site/wiki/Administration).
+<!-- and [developers](https://github.com/usegalaxy-au/galaxy-media-site/wiki/Development). -->
