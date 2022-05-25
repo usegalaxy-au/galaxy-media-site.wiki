@@ -35,26 +35,9 @@ learn and is used for several satellite projects in the Galaxy Project.
 - Fork, branch and make a pull request
 - Currently there are no tests, but we should aspire to getting some coverage in the `tests.py` for each app
 
-
-### Application overview
-
-Django project root: `galaxy-media-site/webapp`
-
-Like most modern Django projects, the backend has been split into apps to separate
-the logic and make it easier to navigate. App folders can be found in the
-project root:
-
-- `home`
-- `events`
-- `news`
-- `people`
-
-There is also a `utils` folder for general utilities that don't belong to any
-particular app and are reused throughout the project.
-
 ---
 
-### Dev setup
+### Develper setup
 
 **Clone and install**
 You should first create and activate a virtual environment using Conda or
@@ -143,3 +126,21 @@ should be functional without any data. You can create content using the
 [admin panel](https://github.com/usegalaxy-au/galaxy-media-site/wiki/Administration#admin-panel-overview)
 once you have created an logged in with a
 [superuser account](https://github.com/usegalaxy-au/galaxy-media-site/wiki/Administration#user-management).
+
+---
+
+### Application overview
+
+Django project root: `galaxy-media-site/webapp`
+
+Like most modern Django projects, the backend has been split into apps to separate
+the logic and make it easier to navigate. App folders can be found in the
+project root:
+
+- `home`
+- `events`
+- `news`
+- `people`
+
+There is also a `utils` folder for general utilities that don't belong to any
+particular app and are reused throughout the project.

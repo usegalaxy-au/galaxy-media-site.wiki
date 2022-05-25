@@ -1,5 +1,8 @@
 # HTML templates
 
+The GMS frontend is nothing fancy, just templated HTML. If you know HTML and
+CSS, you should be able to figure this out no worries.
+
 ### What is a template?
 
 A template is an HTML page containing markers telling Django where to inject data.
@@ -49,8 +52,9 @@ the code. All the HTML used in the project can be found under `<app>/templates/`
 folders.
 
 **Examples**
+
 Take a look at the "About" page template:
-`webapp/home/templates/home/about.html`
+[webapp/home/templates/home/about.html](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/home/templates/home/about.html)
 
 - It's in the `home` app
 - In the `home` template subfolder
@@ -60,8 +64,10 @@ We can reference this template globally like so:
 
 When we look at the "About" page structure, you'll see that it has been broken
 into a number of "snippets", each containing a different tab in the UI.
-The snippets can be found under `webapp/home/templates/home/snippets/about` and
-we can see them being "included" in `about.html`:
+The snippets can be found under
+[webapp/home/templates/home/snippets/about](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/snippets/about)
+and we can see them being "included" in
+[about.html](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/about.html):
 
 ```html
 <!-- about.html:41 -->
@@ -71,7 +77,9 @@ we can see them being "included" in `about.html`:
 ```
 
 Throughout the codebase, you will see that nearly all templates start by
-"extending" a `header.html` file:
+"extending" the
+[header.html](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/header.html)
+file:
 
 ```html
 {% extends 'home/header.html' %}
@@ -88,8 +96,9 @@ be injected:
 {% endblock %}
 ```
 
-Take a look back to `about.html`. You can see the `head` block that will be
-injected here:
+Take a look back at
+[about.html](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/about.html).
+You can see the `head` block that will be injected into the header:
 
 ```html
 {% block head %}
@@ -97,7 +106,8 @@ injected here:
 {% endblock %}
 ```
 
-`header.html` contains four blocks that can be extended in child templates:
+[header.html](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/header.html)
+contains four blocks that can be extended in child templates:
 
 - `head` - `<head>` content such as `<meta>` tags and embedded `<link>` tags
 - `body` - content for the `<body>` (all visible UI components)
@@ -117,10 +127,10 @@ Each app has a `static` folder which usually contains three subfolders:
 - `img` - images to be sourced from HTML
 - `js` - JavaScript files to be sourced from HTML
 
-Like templates, these are included below an `<app-name>` folder since they are
+Like templates, these are nested in an `<app-name>` folder since they are
 globally accessible across the project. in some apps there are other folders
 in addition to the <app-name> folder. The `home` app is the busiest of them all
-- take a look at `webapp/home/static/`:
+- take a look at [webapp/home/static/](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/static):
 
 ```
 home/static/
@@ -145,16 +155,21 @@ under `home`. But there are also some globally accessible favicons, logos
 (for the footer) and vender files (third party css/js libraries).
 
 We just saw how these can be referenced in the `about.html` template. As with
-templates, all subfolders of `static/` are globally accessible:
+templates, all subfolders of `static/` are globally accessible and can be
+referenced from any app in the project. To reference static files,  we must load
+and use the `static` template tag:
 
 ```html
+{% load static %}
+
 {% block head %}
 <link rel="stylesheet" href="{% static 'home/css/about.css' %}">
 {% endblock %}
 ```
 
 We can reference images in a similar manner. Check out the Galaxy Australia
-logo in the landing page template `webapp/home/templates/home/index.html`:
+logo in the landing page template
+[webapp/home/templates/home/index.html](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/index.html):
 
 ```html
 <!-- index.html:21 -->
@@ -183,6 +198,35 @@ return render(request, 'home/cars.html', {
 })
 ```
 
-We are now dipping into
+So if you're ever wondering which variables are available for a given template,
+you should find the render line in the app's `views.py` file. If you open that
+file and search for the template name (e.g. `index.hml`) you should find it
+easily.
+
+This is good for a reference, but we are now dipping into
 [backend development](https://github.com/usegalaxy-au/galaxy-media-site/wiki/Development-backend),
-so we won't go any further than this here.
+so we won't go any further on this here.
+
+**Global template variables**
+
+All templates have access to a few global variables which includes information
+like the server hostname and name e.g. `GALAXY_SITE_NAME`. Please see
+[context_processors.py](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/context_processors.py)
+for a full, up-to-date reference of globally-available template variables. You
+can see these being used in
+[header.html:8](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/header.html).
+
+---
+
+### Adding arbitrary HTML pages
+
+If you would like to add a page with some static HTML content, there is an
+simple mechanism to do that already. Just add your HTML file into
+[webapp/home/templates/home/pages](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/pages)
+and it can be accessed at `mysite.com/newpage.html`. See the
+[webapp/home/templates/home/pages](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/pages/list-of-institutions.html)
+as an example.
+
+**Note:** these templates are served by a single view function and therefore
+data cannot be passed as template variables. Global template variables are still
+accessible.
