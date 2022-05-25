@@ -76,12 +76,14 @@ into a number of "snippets", each containing a different tab in the UI.
 The snippets can be found under
 [webapp/home/templates/home/snippets/about](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/snippets/about)
 and we can see them being "included" in
-[about.html](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/about.html):
+[about.html](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/about.html).
+Snippets are a great way to break up large, awkward HTML pages into small, manageable
+files that can be "included" anywhere across the site:
 
 ```html
-<!-- about.html:41 -->
-    <section id="about" class="show">
-      {% include 'home/snippets/about/about.html' %}
+<!-- about.html:49 -->
+    <section id="terms-of-service">
+      {% include 'home/snippets/about/terms-of-service.html' %}
     </section>
 ```
 
@@ -98,7 +100,8 @@ file:
 
 <br>
 
-The header file contains components that are consistent across the site, like
+[header.html](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/header.html)
+contains components that are consistent across the site, like
 the navigation bar and footer. Give it a look, and you'll see a lot of
 boilerplate HTML. You'll also see some `block` tags where child content will
 be injected:
@@ -113,7 +116,7 @@ be injected:
 
 Take a look back at
 [about.html](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/about.html).
-You can see the `head` block that will be injected into the header:
+You can see the `head` block that will be injected into the header HTML:
 
 ```html
 {% block head %}
@@ -131,6 +134,14 @@ contains four blocks that can be extended in child templates:
 - `script` - arbitrary javascript blocks
 - `onload` - javascript to be included on completed document load
 
+Note that all this template rendering takes place in the *backend*, on the
+server. If you inspect the HTML of the landing page in your browser
+(`mysite.com`) and compare it to its source,
+[index.html](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/index.html),
+you won't see any template tags, only the header and index HTML blocks
+joined into one great HTML page. How ugly it would be to write all this for
+every page! Django does it all for us.
+
 ---
 
 ### Static files
@@ -143,6 +154,8 @@ Each app has a `static` folder which usually contains three subfolders:
 - `css` - Style sheets to be sourced from HTML
 - `img` - images to be sourced from HTML
 - `js` - JavaScript files to be sourced from HTML
+
+<br>
 
 Like templates, these are nested in an `<app-name>` folder since they are
 globally accessible across the project. in some apps there are other folders
@@ -237,7 +250,7 @@ so we won't go any further on this here.
 **Global template variables**
 
 All templates have access to a few global variables which includes information
-like the server hostname and name e.g. `GALAXY_SITE_NAME`. Please see
+like the service name e.g. `GALAXY_SITE_NAME`. Please see
 [context_processors.py](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/context_processors.py)
 for a full, up-to-date reference of globally-available template variables. You
 can see these being used in
@@ -250,9 +263,10 @@ can see these being used in
 If you would like to add a page with some static HTML content, there is an
 simple mechanism to do that already. Just add your HTML file into
 [webapp/home/templates/home/pages](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/pages)
-and it can be accessed at `mysite.com/newpage.html`. See the
-[webapp/home/templates/home/pages](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/pages/list-of-institutions.html)
-as an example.
+and it can be accessed at `mysite.com/newpage.html`. See
+[list-of-institutions.html](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/pages/list-of-institutions.html)
+as an example for writing one of these pages. We link to this page elsewhere like
+`href="/list-of-institutions.html"`
 
 <br>
 
@@ -314,8 +328,8 @@ with three webforms to choose from:
 - [tool.html](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/tool.html)
 - [quota.html](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/quota.html)
 
-*N.B. the tool form is an interface for the `ResourceRequestForm` which takes
-requests for both tools and data. This will become apparent if you step through
+*N.B. the tool form is an interface for the `ResourceRequestForm` which actually takes
+requests for both tools and datasets. This will become apparent if you step through
 the "Request tool/dataset" UI at `mysite.com/request/tool`.*
 
 <br>
@@ -378,8 +392,8 @@ optional 'other' text input:
 
 There is a field named `disk_tb` to capture the radio button choice, plus an
 optional `disk_tb_other` field to capture the "More" text, if this is selected.
-The backend will examine the form, and ensure that the `disk_tb` field is
-populated with either the selected or typed value.
+The backend will examine the submitted form, and ensure that the `disk_tb` field is
+populated with either the selected or typed value before dispatching the email.
 
 ---
 
@@ -444,7 +458,7 @@ specified element.
 
 ---
 
-### The web admin
+# The web admin
 
 If you log into GMS, you will see an "Admin" link appear in the website navbar,
 which takes you to the admin panel. This is where content management occurs.
@@ -457,7 +471,7 @@ The only exception to this is
 where we have injected a `help_text` variable into the "creation form" template.
 This text is then displayed at the top of the form. We are wandering into backend
 development again, but you can see how this has been handled in
-[new/admin.py](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/news/admin.py).
+[webapp/news/admin.py](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/news/admin.py).
 
 Generally, modifications to the admin are taken care of in the backend. If
 something in the admin UI needs to be tweaked, we generally try to find a
