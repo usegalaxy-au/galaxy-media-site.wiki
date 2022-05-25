@@ -264,7 +264,7 @@ News posts copy much of their structure and logic from Events, but are simpler w
 
 ### Manage News entries in the Admin panel - `/admin/news/news/`
 
-![News administration](./.img/admin-view-news.png)
+![News administration](.img/admin-view-news.png)
 
 ### Field reference
 
