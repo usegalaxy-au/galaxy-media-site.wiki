@@ -266,7 +266,7 @@ simple mechanism to do that already. Just add your HTML file into
 and it can be accessed at `mysite.com/newpage.html`. See
 [list-of-institutions.html](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/pages/list-of-institutions.html)
 as an example for writing one of these pages. We link to this page elsewhere like
-`href="/list-of-institutions.html"`
+`href="/institutions"`
 
 <br>
 
