@@ -5,14 +5,14 @@ Aside from that, there are a lot of HTML templates and CSS for building the
 frontend - and a sprinkling of Javascript just to make things work.
 
 If you're looking to do some work on the
-[frontend](https://github.com/usegalaxy-au/galaxy-media-site/wiki/Development-frontend),
+[frontend](./development/Development-frontend),
 you can probably dive
 straight in if you are familiar with HTML and CSS. A lot of the styling is
 [Bootstrap 5](https://getbootstrap.com/docs/5.0/getting-started/introduction/)
 so check that out if you aren't familiar.
 
 For any serious work on the
-[backend](https://github.com/usegalaxy-au/galaxy-media-site/wiki/Development-backend),
+[backend](./development/Development-backend),
 an understanding of the Django framework
 is essential. If you are literate in Python, you can pick up the basics in a
 week with this
@@ -89,10 +89,14 @@ DB_PASSWORD="secret"
 # Delete these unless you have a need to set them:
 RECAPTCHA_SITE_KEY=
 RECAPTCHA_SECRET_KEY=
-SLACK_API_URL=https://hooks.slack.com/services/<XXXXX>/<XXXXX>/<XXXXX>
+
+# For error alerts
 SLACK_API_KEY=xoxb-XXXXX
 SLACK_CHANNEL_ID=XXXXXXXXX
 SLACK_MENTION_USER_ID=UXXXXXXXXX
+
+# For tool update notifications:
+SLACK_API_URL=https://hooks.slack.com/services/<XXXXX>/<XXXXX>/<XXXXX>
 
 # I suggest setting these to point to a Mailtrap.io instance:
 MAIL_SMTP_PORT=25
@@ -126,9 +130,9 @@ python manage.py runserver --insecure
 At this point the application should run, but the database will be empty.
 We would like to create a seeder to populate the DB at some point but the site
 should be functional without any data. You can create content using the
-[admin panel](https://github.com/usegalaxy-au/galaxy-media-site/wiki/Administration#admin-panel-overview)
+[admin panel](./Administration#admin-panel-overview)
 once you have created and logged in with a
-[superuser account](https://github.com/usegalaxy-au/galaxy-media-site/wiki/Administration#user-management).
+[superuser account](./Administration#user-management).
 
 ---
 
@@ -147,3 +151,5 @@ project root:
 
 There is also a `utils` folder for general utilities that don't belong to any
 particular app and are reused throughout the project.
+
+Read more on the [Backend page](./development/Development-backend.md)

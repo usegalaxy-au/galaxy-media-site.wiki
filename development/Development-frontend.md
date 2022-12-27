@@ -255,7 +255,7 @@ file and search for the template name (e.g. `index.hml`) you should find it
 easily.
 
 This is good for a reference, but we are now dipping into
-[backend development](https://github.com/usegalaxy-au/galaxy-media-site/wiki/Development-backend),
+[backend development](./development/Development-backend),
 so we won't go any further on this here.
 
 <br>
@@ -487,7 +487,7 @@ This text is then displayed at the top of the form. We are wandering into backen
 development again, but you can see how this has been handled in
 [webapp/news/admin.py](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/news/admin.py).
 
-Generally, modifications to the admin are taken care of in the backend. If
+Generally, modifications to the web admin are taken care of in the backend. If
 something in the admin UI needs to be tweaked, we generally try to find a
 backend "Django admin" way to do it in `admin.py`. Otherwise, we can make a
 patch with JQuery as seen in
