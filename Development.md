@@ -25,7 +25,7 @@ By design, the codebase leans heavily on conventional Django mechanisms. This
 means that as long as you understand how Django works, you should understand how
 this application works. If you are not familiar with Django and want to
 know how a robust web application can be built, it is a great framework to
-learn and is used for several satellite projects in the Galaxy Project.
+learn and is used for several satellite projects in the Galaxy Community.
 
 ---
 
@@ -37,9 +37,10 @@ learn and is used for several satellite projects in the Galaxy Project.
 
 ---
 
-### Develper setup
+### Developer setup
 
 **Clone and install**
+
 You should first create and activate a virtual environment using Conda or
 virtualenv (instructions are OS-specific).
 
@@ -53,6 +54,7 @@ pip install -r requirements.txt
 ```
 
 **Database**
+
 We need to create a PostgreSQL user and database for the application to use.
 This is somewhat platform-specific but I'll assume that you're on Linux and
 have PostrgreSQL installed. We are going to name the user and database `webapp`
@@ -68,6 +70,7 @@ postgres=# GRANT ALL PRIVILEGES ON DATABASE webapp TO webapp;
 ```
 
 **Environment**
+
 Finally, the application needs a `.env` file for some credentials. Copy
 `.env.sample` to `.env` and modify to set credentials for your environment:
 
@@ -124,7 +127,7 @@ At this point the application should run, but the database will be empty.
 We would like to create a seeder to populate the DB at some point but the site
 should be functional without any data. You can create content using the
 [admin panel](https://github.com/usegalaxy-au/galaxy-media-site/wiki/Administration#admin-panel-overview)
-once you have created an logged in with a
+once you have created and logged in with a
 [superuser account](https://github.com/usegalaxy-au/galaxy-media-site/wiki/Administration#user-management).
 
 ---
@@ -137,10 +140,10 @@ Like most modern Django projects, the backend has been split into apps to separa
 the logic and make it easier to navigate. App folders can be found in the
 project root:
 
-- `home`
-- `events`
-- `news`
-- `people`
+- `home` - landing pages, notices, about, request forms, arbitrary pages (`/page.html`)
+- `events` - list and display events
+- `news` - list and display news items, news feed web scrapers (e.g. BioCommons)
+- `people` - the Galaxy team
 
 There is also a `utils` folder for general utilities that don't belong to any
 particular app and are reused throughout the project.

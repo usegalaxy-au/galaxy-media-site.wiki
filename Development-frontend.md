@@ -1,7 +1,7 @@
 # HTML templates
 
-The GMS frontend is nothing fancy, just templated HTML. If you know HTML and
-CSS, you should be able to figure this out no worries. There are a
+The GMS frontend is mostly nothing fancy, just templated HTML. If you know HTML
+and CSS, you should be able to figure this out no problem. There are a
 [few areas using JavaScript](#javascript)
 that are explained later, in particular the [About page](#the-about-page) and
 [webforms](#webforms) which have more "moving parts".
@@ -199,6 +199,19 @@ and use the `static` template tag:
 {% endblock %}
 ```
 
+> In production settings (./webapp/settings/prod.py) you'll notices that we are
+> using `django.contrib.staticfiles.storage.ManifestStaticFilesStorage` for
+> static file storage. This enables a mechanism known as "cache busting", which
+> forces browsers to reload static files that have been updated. This is done
+> by appending a checksum to static file names served in production. Django
+> handles all of this - the above `href` is rendered with the correct filename
+> and the `manage.py collectstatic` command creates the filenames as the static
+> assets are collected. If you visit GMS prod and look at devtools>*sources*
+> you'll see the checksums in static file names. You'll see that Galaxy does
+> this too. This feature is useful when we are updating existing HTML/CSS/Js
+> because the page will often break if the browser loads cached (old)
+> assets against updated HTML.
+
 <br>
 
 We can reference images in a similar manner. Check out the Galaxy Australia
@@ -314,6 +327,7 @@ and/or `{% block onload %}`. With the exception of
 - Wait until `<iframes>` have all loaded before remove loading animation
   and revealing the Grafana widgets. This stops them looking ugly while they
   load.
+- Animate notice rotation (the banner-style notices shown beneath the navbar) - coming soon.
 
 ---
 

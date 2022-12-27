@@ -1,0 +1,331 @@
+# Backend structure
+
+This page assumes a working knowledge of Python/Django.
+
+Like most modern Django sites, the code is split into "apps". This page breaks
+down the GMS apps and describes the functionality in each. From the project
+root (`./webapp`):
+
+- [Home](#home) - landing pages, notices, about, request forms, arbitrary pages (`/page.html`)
+- [Events](#events) - list and display events
+- [News](#news) - list and display news items, news feed web scrapers (e.g. BioCommons)
+- [People](#people) - the Galaxy team
+- [Utils](#utils) - not a Django app, but a collections of functions that are used throughout the application.
+
+Other aspects that are worth reading about:
+
+- [Application settings](#settings)
+- [Logging and error handling](#logging)
+
+---
+
+# Home
+
+## Landing pages
+
+This is a great place to start in the backend, because it is a high-touch point and is relatively simple in design.
+
+If we take a look at the routes available in `home/urls.py`, we can see that the root URL points to `views.index`:
+
+```py
+"""URLS for static pages."""
+
+from django.urls import path, re_path
+from . import views, redirects
+
+urlpatterns = [
+    path('', views.index, name="home_index"),
+    # ...
+```
+
+Great, so we can see how this view is rendered by checking out the `index` function in `home/views.py`:
+
+```py
+def index(request, landing=False):
+    """Show homepage/landing page."""
+    news_items = News.objects.filter(is_tool_update=False)
+    events = Event.objects.all()
+    notices = Notice.objects.filter(
+        enabled=True,
+        subsites__name='main',
+    )
+    tool_updates = News.objects.filter(is_tool_update=True)
+
+    if not request.user.is_staff:
+        news_items = news_items.filter(is_published=True)
+        events = events.filter(is_published=True)
+        notices = notices.filter(is_published=True)
+        tool_updates = tool_updates.filter(is_published=True)
+
+    return render(request, 'home/index.html', {
+        'landing': landing,
+        'notices': notices.order_by('order'),
+        'news_items': news_items.order_by('-datetime_created')[:6],
+        'events': events.order_by('-datetime_created')[:6],
+        'tool_updates': tool_updates.order_by('-datetime_created')[:6],
+    })
+```
+
+For what seems like a fairly static page there is actually quite a lot to look at here. We fetch records from the database through the `News`, `Event` and `Notice` models and pass them to `render` with the appropriate HTML template. You can check out `index.html` to see how these vars (`notices`, `news_items` etc.) are rendered. The `landing` variable should actually be deprecated now, since it is no longer used by the frontend.
+
+> What we cover above is a very standard flow for creating or updating a webpage. We usually know the URL from interacting with the website, so urls.py will lead us to the responsible function in views.py. From here, data logic is exported to models.py, form logic to forms.py and other complex logic to various other places. But views.py is very much the root of our request-handling logic.
+
+**A few things to note here:**
+
+- Tool updates are actually just a special kind of news item that is displayed separately.
+- For public (non-staff) users we filter out unpublished material.
+- This view is for the `main` subsite, so we only display Notice records for this subsite. Other subsites (e.g. `genome` can have their own Notices).
+
+### Alternative landing pages
+
+As you would expect, the index page renders the main landing page. If we want to work on rendering of other landing pages, e.g. for subsites, we need to look at the `landing` view. A glance at `urls.py` shows us that this URL path (e.g. `/landing/genome`) is parsed to give us the `subdomain` name:
+
+```py
+def landing(request, subdomain):
+    """Show landing pages for *.usegalaxy.org.au subsites."""
+    template = f'home/subdomains/{subdomain}.html'
+    try:
+        get_template(template)
+    except TemplateDoesNotExist:
+        return HttpResponseNotFound('<h1>Page not found</h1>')
+    notices = Notice.objects.filter(enabled=True, subsites__name=subdomain)
+    if not request.user.is_staff:
+        notices = notices.filter(is_published=True)
+    return render(request, template, {
+        'notices': notices,
+    })
+```
+
+To keep things clean and scalable here, we use a single view to render all subsite landing pages. As you can see, the only data passed to the templates is Notices. For now this is fine, as these pages will mostly contain static content, but we might want to pass some other information to them in the future. For complex cases it would probably be easier to break them out into a dedicated view function, as with `index`.
+
+
+## Admin.py
+
+Here we are just modifying Django's default web admin for available models (defined in [models.py](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/home/models.py)).
+Everything is pretty standard Django stuff so shouldn't need much special clarification, but it is a good reference for how the Django admin can be modified to do what you want. Most of the logic here is ordering, filtering and excluding fields.
+
+For UserAdmin (administration of the `User` model), we also specify custom forms (defined in [admin_forms.py](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/home/admin_forms.py)) for the "Add" and "Change" views. This allows us to replace a weird password-hash field (shown by default) with a more useful password change field. The nice thing about this is we don't have to edit or re-write the HTML template, we are just modifying the `Form` class that will be used to render it.
+
+
+## Support requests
+
+This is a fairly critical function of GMS - support request forms for general enquiry, tool requests and data quota requests.
+
+We can start again with a glance at `urls.py` to get a sense of the available routes:
+
+```py
+"""URLS for static pages."""
+
+from django.urls import path, re_path
+
+from . import views, redirects
+
+urlpatterns = [
+    # ...
+    path('request', views.user_request, name="user_request"),
+    path('request/tool', views.user_request_tool, name="user_request_tool"),
+    path('request/quota', views.user_request_quota, name="user_request_quota"),
+    path('request/support',
+         views.user_request_support, name="user_request_support"),
+    path('request/alphafold',
+         views.user_request_alphafold, name="user_request_alphafold"),
+    # ...
+]
+```
+
+It's pretty obvious from the URL patterns what these views are for. These view handlers are 100% boilerplate Django:
+
+```py
+def user_request_tool(request):
+    """Handle user tool requests."""
+    form = ResourceRequestForm()
+    if request.POST:
+        form = ResourceRequestForm(request.POST)
+        if form.is_valid():
+            logger.info('Form valid. Dispatch content as email.')
+            form.dispatch()
+            return render(request, 'home/requests/success.html')
+        logger.info("Form was invalid. Returning invalid feedback.")
+        # logger.info(pformat(form.errors))
+    return render(request, 'home/requests/tool.html', {'form': form})
+```
+
+1. Pass the POST data to a new Form object
+2. If the form is valid, do something (often a `form.dispatch` method here)
+3. Return some feedback to the user
+4. Or, if it was a GET request, just return a blank form
+
+This demonstrates a good way to structure Django code - use views to carry out web logic, and pass off *other* logic to some other part of the application. In this case, it makes more sense for the "form" related logic to be carried out in `forms.py`. Let's have a look at the dispatch handler. Obviously when a user submits these forms successfully we want GMS to send an email to the helpdesk. So, we have a single `dispatch_form_mail` function to take care of all the generic mail logic in one place:
+
+```py
+def dispatch_form_mail(
+        to_address=None,
+        reply_to=None,
+        subject=None,
+        text=None,
+        html=None):
+    """Send mail to support inbox.
+    This should probably be sent to a worker thread.
+    """
+    # ...
+```
+
+This takes care of the very routine process of building multipart email objects, which are dispatched with a retry loop. If this fails three times, it writes the error and text body to the `error` log. In production, this is hooked up to the `#gms-alerts` Slack channel which the devs should be subscribed to. This has saved our butts a few times because failed form submissions come through Slack, rather than being lost.
+
+You will also notice that we are sending mail with the `utils.postal` module. It turns out that sending mail with the *Postal* mail server is REALLY fussy about headers, so we have written a `send_mail` wrapper to make sure this goes smoothly. With any other mail server we could just use `email.send`, as the code suggests.
+
+> As I've noted in the code above, this function should probably run asyncronously on a worker thread so that web threads are not wasting their precious time sending mail. But they send mail pretty fast, and are blocked for less than a second which is fairly acceptable. Since we don't have users submitting these forms constantly, we can easily get away with this. However, it would be very wise to limit the amount of POST requests that can come from an IP address to prevent abuse of these endpoints.
+
+Ok, let's take a look at the `dispatch` method for the `ResourceRequestForm` (tool/dataset requests):
+
+```py
+def dispatch(self):
+    """Dispatch form content as email."""
+    data = self.cleaned_data
+    template = (
+        'home/requests/mail/'
+        f"{data['resource_type']}"
+    )
+    dispatch_form_mail(
+        reply_to=data['email'],
+        subject=(
+            f"New {data['resource_type']}"
+            " request on Galaxy Australia"
+        ),
+        text=render_to_string(f'{template}.txt', {'form': self}),
+        html=render_to_string(f'{template}.html', {'form': self}),
+    )
+```
+
+Our `dispatch_form_mail` handler lets us write these nice, thin dispatch methods:
+
+1. Render the template path based on the resource type (tool/data)
+2. Call `dispatch_form_mail`, passing rendered templates for both a text and HTML mail body
+
+
+**A special case - AlphafoldRequestForm**
+
+We created a request form for users to request access to the AlphaFold tool. This form follows the same logic as the other, but with a few checks added in to reduce the admin burden of responding to invalid requests. The submitted email address should be:
+
+1. A registered AU institution address (defined [here](https://site.usegalaxy.org.au/list-of-institutions.html))
+2. A registered usegalaxy.org.au user
+
+1. We can take a look `AlphafoldRequestForm` in [forms.py](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/home/forms.py) to see the solution, where we have added some logic to the `Form.clean` method:
+
+```py
+class AlphafoldRequestForm(forms.Form):
+    """Form to request AlphaFold access."""
+
+    # ...
+
+    def clean_email(self):
+        """Validate email address."""
+        email = self.cleaned_data['email']
+        if not is_institution_email(email):
+            raise ValidationError(
+                (
+                    'Sorry, this is not a recognised Australian institution'
+                    ' email address.'
+                ),
+                field="email",
+            )
+        return email
+```
+
+Again, we are creeping into logic that is not strictly form-related so this has been exported to the [utils.institution](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/utils/institution.py) module, keeping the logic here clean and easy to read. This module has a few simple functions that cross-reference the submitted value against an institutional email list read from JSON files.
+
+2. For the Galaxy account issue, we again export the logic to `utils` with the `is_registered_galaxy_email` function. This uses the BioBlend library to check whether an account exists on usegalaxy.org.au with the submitted email address. This has to be handled carefully - returning a "user not found" message would enable phishing of Galaxy account email addresses through this form. Instead, we return "success" in either case and inform the user *by email* that their request couldn't be completed.
+
+
+## Arbitrary pages
+
+We often get asked to put up arbitrary static pages on GMS, so it's nice to have a framework for doing this easily with no overhead.
+Any URL ending with `*.html` will be served with the `page` view handler. To create a new webpage with this handler, simply add an HTML template to [home/templates/home/pages](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/pages). You'll find an `example.html` file in there that you can copy and fill out with your content. There are always a few other pages in there you can use as examples too.
+
+Once your file exists, you can access it at `site.com/<mytemplate>.html`. That's it.
+
+Note that this works great for static pages, but if you want to render some data you might need to write a new view handler.
+
+
+---
+
+# Events
+
+
+---
+
+# News
+
+
+---
+
+# People
+
+
+---
+
+# Utils
+
+
+---
+
+# Settings
+
+We use a pretty conventional setup for modular settings. All settings modules inherit from [webapp/settings/base.py](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/webapp/settings/base.py), and we are typically using either:
+
+- [dev.py](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/webapp/settings/dev.py) for development
+- [prod.py](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/webapp/settings/prod.py) for deployment
+
+The settings module is set with the env variable `DJANGO_SETTINGS_MODULE` which defaults to `webapp.settings.prod`.
+
+All settings modules rely on building a context from environment variables (contained in a `.env` file) using the `dotenv` library. Most of the content of the settings files are self-explanatory, with a few parts worth documenting:
+
+## Base.py
+
+**utils.paths.ensure_dir**: this function is used to ensure that required directories exist at runtime.
+
+**home.context_processors.settings** is added to `TEMPLATES['OPTIONS']['context_processors']` to make certain settings variables accessible in all template context. This lets us do things like:
+
+```html
+<!-- header.html -->
+<a class="navbar-brand" href="/">
+  <span class="australia">Galaxy {{ GALAXY_SITE_NAME }}</span> {{ GALAXY_SITE_SUFFIX }}
+</a>
+```
+
+## Prod.py
+
+- **validate.env**: raise an exception if required env variables are missing.
+- `CSRF_COOKIE_DOMAIN` and `CSRF_TRUSTED_ORIGINS` are required for form submission from a usegalaxy.org.au origin.
+
+
+Logging configuration is also defined as part of settings. Read on...
+
+---
+
+# Logging
+
+Logging config is expressed in `DictConfig` [here](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/webapp/settings/log/config.py).
+
+There are six log handlers that direct logging output to various places:
+
+- `debug_file`: the most verbose logging. All messages. Very noisy.
+- `main_file`: all log messages above `INFO` level.
+- `error_file`: all log messages above `ERROR` level.
+- `error_mail`: send everything above `ERROR` level as email to ADMINs (this doesn't seem to be working but should really be fixed)
+- `error_slack`: send everything above `ERROR` level as Slack message to the channel declared by the `SLACK_CHANNEL_ID` env variable (currently `#gms-alerts`). This is the most useful handler for picking up errors. Make sure you are subscribed to this Slack channel if you're a GMS developer!
+- `console`: this is what you see when running locally with `runserver` - and this also gets written to the `syslog` when running with systemd.
+
+**Custom handlers**
+
+There is [only one](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/webapp/settings/log/handlers.py), for sending Slack notifications. It relies on the `utils.slack` module that is used across the rest of the application.
+
+
+**Filters**
+
+There are a few annoying log messages that we don't care about too much. There are two filters that are used to exclude these messages:
+
+- 401 errors arising from `invalid http_host header`. We see lots of these in production from vulnerability scanners.
+- `VariableDoesNotExist` errors. We shouldn't really have these in templates but generally it's ok for them to fail silently.
+
+Neither of these filters are applied to the `console` handler, so you can still debug them in dev.
