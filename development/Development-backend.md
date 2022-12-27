@@ -12,7 +12,7 @@ root (`./webapp`):
 - [People](#people) - the Galaxy team
 - [Utils](#utils) - not a Django app, but a collections of functions that are used throughout the application.
 
-Other aspects that are worth reading about:
+Other aspects worth reading about:
 
 - [Application settings](#settings)
 - [Logging and error handling](#logging)
@@ -465,7 +465,20 @@ Nothing complicated here.
 
 # Utils
 
-Most of the facilities found in `utils` have been discussed elsewhere. I can only think of one other thing to discuss...
+Most of the facilities found in `utils` have been discussed elsewhere. Here are a few more bits...
+
+## AAF list
+
+Since we are coming to rely on AAF to authenticate our users, it's nice to help them figure out whether they can actually use AAF.
+
+We take advantage of an XML document published by AAF at [https://md.aaf.edu.au/aaf-metadata.xml](https://md.aaf.edu.au/aaf-metadata.xml)
+
+We request and parse this document to display as a webpage on GMS:
+
+- [code](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/utils/aaf.py)
+- [webpage](https://site.usegalaxy.org.au/aaf)
+
+With the current configuration, the document is cached for 72 hours to reduce the overhead a little.
 
 ## Notifications
 

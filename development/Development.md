@@ -5,14 +5,14 @@ Aside from that, there are a lot of HTML templates and CSS for building the
 frontend - and a sprinkling of Javascript just to make things work.
 
 If you're looking to do some work on the
-[frontend](./development/Development-frontend),
+[frontend](./Development-frontend),
 you can probably dive
 straight in if you are familiar with HTML and CSS. A lot of the styling is
 [Bootstrap 5](https://getbootstrap.com/docs/5.0/getting-started/introduction/)
 so check that out if you aren't familiar.
 
 For any serious work on the
-[backend](./development/Development-backend),
+[backend](./Development-backend),
 an understanding of the Django framework
 is essential. If you are literate in Python, you can pick up the basics in a
 week with this
@@ -152,4 +152,4 @@ project root:
 There is also a `utils` folder for general utilities that don't belong to any
 particular app and are reused throughout the project.
 
-Read more on the [Backend page](./development/Development-backend.md)
+Read more on the [Backend page](./Development-backend.md)
