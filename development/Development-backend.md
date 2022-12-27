@@ -73,7 +73,7 @@ For what seems like a fairly static page there is actually quite a lot to look a
 **A few things to note here:**
 
 - Tool updates are actually just a special kind of news item that is displayed separately.
-- For public (non-staff) users we filter out unpublished material.
+- For public (non-staff) users we filter out unpublished material. For admins, these are displayed with a "red eye" icon.
 - This view is for the `main` subsite, so we only display Notice records for this subsite. Other subsites (e.g. `genome` can have their own Notices).
 
 ### Alternative landing pages
@@ -96,7 +96,59 @@ def landing(request, subdomain):
     })
 ```
 
-To keep things clean and scalable here, we use a single view to render all subsite landing pages. As you can see, the only data passed to the templates is Notices. For now this is fine, as these pages will mostly contain static content, but we might want to pass some other information to them in the future. For complex cases it would probably be easier to break them out into a dedicated view function, as with `index`.
+To keep things clean and scalable here, we use a single view to render all subsite landing pages. As you can see, the only data passed to the templates is Notices. For now this is fine, as these pages will mostly contain static content, but in the future we might want to pass some other data. For more complex cases it would be easier to break them out into a dedicated view function, as with `index`.
+
+
+## Subsites
+
+A.K.A "subdomains" / "community domains"...
+
+Most of the administration/creation of subsites is done on Galaxy AU itself. GMS has a very thin model layer to facilitate the display of multiple landing page.
+The framework above shows how alternate landing pages are returned for a given domain. Pretty simple. But one small piece has not been mentioned, which allows cross-posting of Notices across landing pages: the `Subsite` model:
+
+```py
+# home/models.py
+class Subsite(models.Model):
+    """Galaxy subsite which will consume a custom landing page."""
+
+    name = models.CharField(max_length=30, unique=True, help_text=(
+        "This field should match the subdomain name. e.g."
+        " for a 'genome.usegalaxy.org' subsite, the name should be 'genome'."
+        " This also determines the URL as: '/landing/<subsite.name>'. The"
+        " HTML template for this landing page must be created manually."
+    ))
+
+    def __str__(self):
+        """Represent self as string."""
+        return self.name
+```
+
+As I said before, it is a *very* thin layer with only one field. A `name` is enough for admins to create a subsite quickly and link Notice items to it when they are created. We can see that happening in the `Notice` model and web admin:
+
+```py
+# home/models.py
+class Notice(models.Model):
+    """A site notice to be displayed on the home/landing pages."""
+
+    # ...
+
+    subsites = models.ManyToManyField(
+        Subsite,
+        help_text=(
+            "Select which subdomain sites should display the notice."
+        ),
+    )
+```
+
+![Notice creation form in the web admin](.img/dev-admin-notice-create.png)
+
+This allows us to make this query in `views.py`:
+
+```py
+Notice.objects.filter(enabled=True, subsites__name=subdomain)
+```
+
+In the future, we might add more fields to the `Subsite` model to associate other data with them.
 
 
 ## Admin.py
@@ -258,7 +310,45 @@ The events app is fairly straightforward. At the code level it interacts with th
 The other thing the `Event` and `News` models have in common is rendering of markdown text content.
 For boths models, admins write the article body in markdown and GMS then renders it to HTML. Some markdown rendering logic is in the `utils.markdown` module, but most is taken care of directly by the [markdown2](https://github.com/trentm/python-markdown2) Python library through a [custom template tag](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/home/templatetags/markdown.py).
 
-There is one part of markdown rendering that GMS has to take care of itself - that is rendering the `src` attribute of uploaded images into the markdown. If you take a look at the [Admin docs for events](./Administration#tagging-images-in-markdown), you'll see that a placeholder tag like `img1` is used for `src` attributes. When the model instance is saved in the backend, we want to replace these tags with the real URI for the uploaded image. The important thing to understand here is *when* this is happens. This is handled using Django's signals, which allow you to provide handlers for certain events, like model `save` and `delete`:
+We do need to modify the web admin add/change Event forms to allow markdown entry. This is done by injecting a bit of CSS/JavaScript from the `simplemde.js` ("simple markdown editor") library (with a sprinkle of our own for polish).
+This can be done fairly easily in [admin.py](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/events/admin.py) by declaring a `Meta` class:
+
+```py
+# events/admin.py
+class EventAdmin(admin.ModelAdmin):
+    """Administer event items."""
+
+    class Media:
+        """Assets for the admin page."""
+
+        js = (
+            # Load simplemde over a CDN:
+            '//cdn.jsdelivr.net/simplemde/latest/simplemde.min.js',
+
+            # some js to add *required* label to appropriate fields:
+            'home/js/admin-required-fields.js',
+
+            # Configuring the markdown editor:
+            'home/js/admin-mde.js',
+        )
+        css = {
+            'screen': (
+                # Load simplemde over a CDN:
+                '//cdn.jsdelivr.net/simplemde/latest/simplemde.min.css',
+
+                # Some modifications to the markdown editor styling:
+                'home/css/admin-mde.css',
+            ),
+        }
+```
+
+This gives us a nice markdown editor field in the web admin form:
+
+![Markdown entry widget in Event add form](dev-event-form-markdown.png)
+
+<br>
+
+As we said, the rending of markdown to HTML is taken care of by the `markdown2` library. But there is one part of markdown rendering that we have to take care of in GMS - rendering the `src` attribute of uploaded images into the markdown. If you take a look at the [Admin docs for events](./Administration#tagging-images-in-markdown), you'll see that admins have to option to upload images to be displayed in the body markdown. For tagging these images in markdown, a placeholder tag (e.g. `![My uploaded image](img1)`) is used for the `src` attribute. In the backend, when the model instance is saved, we want to replace these tags with the real URI for the uploaded image(s). The important thing to understand here is *when* this is happens. This is handled using Django's signals, which allow you to provide handlers for certain model events, model `save` and `delete`:
 
 ```py
 # events/signals.py
@@ -275,10 +365,10 @@ Here we do very little:
 - Call the `render_markdown_uris` method on that model instance
 
 > This approach works without getting too complicated, but it is a bit of a hacky way of handling this.
-> The issue is that this logic requires the body to be rendered once for every EventImage that is saved.
+> The issue is that this logic requires event.body to be rendered once for every EventImage that is saved.
 > Ideally, we would do this only once, after saving the last image.
-> However, it's difficult to tell whether it is the last image using signals, because by definition, any remaining images have not yet been saved and are therefore not available to query!
-> In reality we rarely have more than 2 images to save, so this redundant effort is tolerable.
+> However, it's difficult to tell whether it is the last image using signals. By definition, any remaining images have not yet been saved and are therefore not available to query!
+> In reality we rarely have more than 2 images to save, so this redundant processing is tolerable.
 
 As suggested before, both `News` and `Event` models share this logic. They actually both share the `EventImage` model too, which is a little misleading. `EventImage` should probably be renamed `ArticleImage`.
 
