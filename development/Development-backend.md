@@ -295,9 +295,9 @@ Tool updates are rendered separate to regular News items on the landing page:
 
 ![Tool updates on the landing page](.img/dev-tool-updates.png)
 
-The [News API](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/news/api.py) (`/news/api/create`) is fairly straightforward.
+The [News API](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/news/api.py) (accessible at `/news/api/create`) is fairly straightforward.
 It relies on the APIToken model for Authentication - admins can create new API tokens through the Django web admin.
-As long as the token provided in the POST request matches on in the database, the request will be accepted. A GET request will return some basic documentation on the API interface:
+As long as the token provided in the POST request matches one in the database, the request will be accepted. A GET request will return some basic documentation on the API interface:
 
 ```
 POST requests take the following parameters:
@@ -308,7 +308,7 @@ title:        Title of the post to create. Required if not tool update.
 tool_update:  If tool update, title created automatically (true/false)
 ```
 
-It expects the markdown body to be in a section-delimited format with YAML metadata followed by a markdown body. The YAML header is parsed to created `News` model fields.
+It expects `body` to be in a section-delimited format with YAML metadata followed by the article in markdown format. The YAML header is parsed to created `News` model fields (though in fact we just hard-code these in the API handler because they are always the same).
 
 For example:
 
@@ -344,13 +344,18 @@ You can see this API being called by Jenkins in [usegalaxy-au-tools](https://git
 ## Web scrapers
 
 At the time of writing, most of Galaxy AU news items actually come from the BioCommons website.
-We wrote a web scraper to pull down any new articles from their [Galaxy news webpage](https://www.biocommons.org.au/news/category/Galaxy+Australia+news) and link to them from GMS using the [external article](./Administration#field-reference-3) feature. This creates a News item an external link instead of a `body`, which opens in a new tab when clicked.
+We wrote a web scraper to pull down any new articles from their [Galaxy news webpage](https://www.biocommons.org.au/news/category/Galaxy+Australia+news) and link to them from GMS using the [external article](./Administration#field-reference-3) feature. This creates a News item with an `external` URL instead of a `body`, which opens in a new tab when clicked.
 
-The scraper is scheduled to run every morning by calling a Django `manage.py` command with a cron job. It scans the site for any new articles, and creates new `News` instances if it finds any.
+The scraper is scheduled to run every morning by calling a Django `manage.py` command from cron. It scans the site for any new articles, and creates `News` instances for any new ones that it finds. How does it know whether the article is new? It checks whether an `News` instance exists with `external=URL`.
 
 - [The web scraper](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/news/scrape/biocommons.py)
 - [The management command](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/news/management/commands/scrape_news.py)
-- [The cron job setup](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/deploy/ansible/roles/webapp/tasks/main.yml)
+- [Cron job setup](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/deploy/ansible/roles/webapp/tasks/main.yml)
+
+```
+# The crontab entry
+0 9 * * * cd /srv/webapp && /home/ubuntu/galaxy-content-site/.venv/bin/python manage.py scrape_news
+```
 
 In the future we could add other web scraper plugins to ingest news articles (or other content) from other sources, such as the
 [Galaxy Community Hub](https://github.com/galaxyproject/galaxy-hub).
@@ -361,8 +366,8 @@ In the future we could add other web scraper plugins to ingest news articles (or
 
 This is a really tiny app. It should really have been part of `home`.
 
-- Add/edit Galaxy AU team members with the [Person](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/people/models.py) model.
-- Render and display them with the [people.index view](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/people/views.py)
+- Add/edit Galaxy AU team members with the [Person](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/people/models.py) model
+- Render and display them with [views.index](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/people/views.py)
 
 Nothing complicated here.
 
@@ -370,19 +375,19 @@ Nothing complicated here.
 
 # Utils
 
-Most of the facilities found in `utils` have been discussed elsewhere. I can only think of one other thing to discuss.
+Most of the facilities found in `utils` have been discussed elsewhere. I can only think of one other thing to discuss...
 
 ## Notifications
 
 Johan asked if he could receive tool updates in a specific format over Slack for his reporting.
-[utils.notifications](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/utils/notifications.py) serves this specific purpose only.
-These messages currenttly go to the `#galaxy-notifications` channel in the BioCommons BYOD workspace.
+The [utils.notifications](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/utils/notifications.py) module serves this specific purpose.
+These messages currently go to the `#galaxy-notifications` channel in the BioCommons BYOD Slack workspace.
 
 - The `notify_tool_update` function is called directly from the [tool update API](#the-news-api)
 - Updates are parsed directly from the article's markdown body
 - A Slack message is posted to look something like this:
 
-![Tool update message in Slack](./img/dev-slack-tool-updates.png)
+![Tool update message in Slack](.img/dev-slack-tool-updates.png)
 
 ---
 
@@ -394,14 +399,21 @@ We use a pretty conventional setup for modular settings. All settings modules in
 - [prod.py](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/webapp/settings/prod.py) for deployment
 
 The settings module is set with the env variable `DJANGO_SETTINGS_MODULE` which defaults to `webapp.settings.prod`.
+To use dev settings locally, you want to set `DJANGO_SETTINGS_MODULE=webapp.settings.dev` in your virtual env.
 
-All settings modules rely on building a context from environment variables (contained in a `.env` file) using the `dotenv` library. Most of the content of the settings files are self-explanatory, with a few parts worth documenting:
+All settings modules rely on building a context from environment variables (contained in a `.env` file) using the `dotenv` library. Most of the content of the settings files are self-explanatory, with a few parts worth documenting.
 
 ## Base.py
 
-**utils.paths.ensure_dir**: this function is used to ensure that required directories exist at runtime.
+- **utils.paths.ensure_dir**: this function is used to ensure that required directories exist at runtime, like:
 
-**home.context_processors.settings** is added to `TEMPLATES['OPTIONS']['context_processors']` to make certain settings variables accessible in all template context. This lets us do things like:
+```py
+LOG_ROOT = ensure_dir(BASE_DIR / 'webapp/logs')
+```
+
+This can help prevent some annoying errors following deployment and helps to keep the codebase DRY (so we don't need to handle missing dirs everywhere).
+
+- **home.context_processors.settings** is added to `TEMPLATES['OPTIONS']['context_processors']` to make certain settings variables accessible in all template context. This lets us do things like:
 
 ```html
 <!-- header.html -->
@@ -410,10 +422,12 @@ All settings modules rely on building a context from environment variables (cont
 </a>
 ```
 
+This custom context processor is defined [here](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/home/context_processors.py).
+
 ## Prod.py
 
-- **validate.env**: raise an exception if required env variables are missing.
-- `CSRF_COOKIE_DOMAIN` and `CSRF_TRUSTED_ORIGINS` are required for form submission from a usegalaxy.org.au origin.
+- **validate.env**: raise an exception if required env variables are missing/incorrect
+- `CSRF_COOKIE_DOMAIN` and `CSRF_TRUSTED_ORIGINS` are required for form submission from a usegalaxy.org.au origin (i.e. when GMS is inside an `iframe`)
 
 
 Logging configuration is also defined as part of settings. Read on...
@@ -446,3 +460,21 @@ There are a few annoying log messages that we don't care about too much. There a
 - `VariableDoesNotExist` errors. We shouldn't really have these in templates but generally it's ok for them to fail silently.
 
 Neither of these filters are applied to the `console` handler, so you can still debug them in dev.
+
+### Checking logs
+
+You might just like to SSH into the web server as do:
+
+```sh
+sudo journalctl -fu webapp
+# ~~ or ~~
+sudo journalctl -u webapp --since "2 hours ago"
+```
+
+... but you might find the more granular file logging useful:
+
+```sh
+less /srv/sites/webapp/webapp/logs/main.log
+```
+
+For error logs, you can probably just check the `#gms-alerts` Slack channel.
