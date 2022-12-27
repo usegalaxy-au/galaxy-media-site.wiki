@@ -256,13 +256,12 @@ The events app is fairly straightforward. At the code level it interacts with th
 ![Event article showing Tags and Supporters](.img/dev-event-article.png)
 
 The other thing the `Event` and `News` models have in common is rendering of markdown text content.
-For boths models, admins write the article body in markdown and GMS then renders it to HTML. All the markdown rendering logic is in the `utils.markdown` module, and the rendering is mostly taken care of by the [markdown2](https://github.com/trentm/python-markdown2) Python library.
+For boths models, admins write the article body in markdown and GMS then renders it to HTML. Some markdown rendering logic is in the `utils.markdown` module, but most is taken care of directly by the [markdown2](https://github.com/trentm/python-markdown2) Python library through a [custom template tag](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/home/templatetags/markdown.py).
 
 There is one part of markdown rendering that GMS has to take care of itself - that is rendering the `src` attribute of uploaded images into the markdown. If you take a look at the [Admin docs for events](./Administration#tagging-images-in-markdown), you'll see that a placeholder tag like `img1` is used for `src` attributes. When the model instance is saved in the backend, we want to replace these tags with the real URI for the uploaded image. The important thing to understand here is *when* this is happens. This is handled using Django's signals, which allow you to provide handlers for certain events, like model `save` and `delete`:
 
 ```py
 # events/signals.py
-
 @receiver(post_save, sender=EventImage)
 def render_markdown_image_uris(sender, instance, using, **kwargs):
     """Replace EventImage identifiers with real URIs in submitted markdown."""
@@ -287,17 +286,103 @@ As suggested before, both `News` and `Event` models share this logic. They actua
 
 # News
 
+Most of the logic here is copied or imported from `Events`. We will cover a few exceptions here.
 
+## The News API
+
+This has one purpose - to allow Jenkins to post "tool updates" as News articles (though the API could easily allow posting regular News articles too).
+Tool updates are rendered separate to regular News items on the landing page:
+
+![Tool updates on the landing page](.img/dev-tool-updates.png)
+
+The [News API](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/news/api.py) (`/news/api/create`) is fairly straightforward.
+It relies on the APIToken model for Authentication - admins can create new API tokens through the Django web admin.
+As long as the token provided in the POST request matches on in the database, the request will be accepted. A GET request will return some basic documentation on the API interface:
+
+```
+POST requests take the following parameters:
+------------------------------------
+api_token:    [REQUIRED] Authenticate with the server
+body:         [REQUIRED] Body of the post in markdown format
+title:        Title of the post to create. Required if not tool update.
+tool_update:  If tool update, title created automatically (true/false)
+```
+
+It expects the markdown body to be in a section-delimited format with YAML metadata followed by a markdown body. The YAML header is parsed to created `News` model fields.
+
+For example:
+
+```md
+---
+site: freiburg
+title: 'Galaxy Australia tool updates 2022-12-14'
+tags: [tools]
+supporters:
+    - galaxyaustralia
+    - melbinfo
+    - qcif
+---
+
+### Tools installed
+
+| Section | Tool |
+|---------|-----|
+| **Convert Formats** | vcf2maf [e8510e04a86a](https://toolshed.g2.bx.psu.edu/view/iuc/vcf2maf/e8510e04a86a) |
+
+### Tools updated
+
+| Section | Tool |
+|---------|-----|
+| **Assembly** | bionano_scaffold [faee8629b460](https://toolshed.g2.bx.psu.edu/view/bgruening/bionano_scaffold/faee8629b460) |
+| **FASTQ Quality Control** | multiqc [abfd8a6544d7](https://toolshed.g2.bx.psu.edu/view/iuc/multiqc/abfd8a6544d7) |
+| **Graph/Display Data** | ggplot2_heatmap [10515715c940](https://toolshed.g2.bx.psu.edu/view/iuc/ggplot2_heatmap/10515715c940)<br/>ggplot2_point [5fe1dc76176e](https://toolshed.g2.bx.psu.edu/view/iuc/ggplot2_point/5fe1dc76176e) |
+```
+
+You can see this API being called by Jenkins in [usegalaxy-au-tools](https://github.com/usegalaxy-au/usegalaxy-au-tools/blob/master/jenkins/report.sh).
+
+
+## Web scrapers
+
+At the time of writing, most of Galaxy AU news items actually come from the BioCommons website.
+We wrote a web scraper to pull down any new articles from their [Galaxy news webpage](https://www.biocommons.org.au/news/category/Galaxy+Australia+news) and link to them from GMS using the [external article](./Administration#field-reference-3) feature. This creates a News item an external link instead of a `body`, which opens in a new tab when clicked.
+
+The scraper is scheduled to run every morning by calling a Django `manage.py` command with a cron job. It scans the site for any new articles, and creates new `News` instances if it finds any.
+
+- [The web scraper](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/news/scrape/biocommons.py)
+- [The management command](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/news/management/commands/scrape_news.py)
+- [The cron job setup](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/deploy/ansible/roles/webapp/tasks/main.yml)
+
+In the future we could add other web scraper plugins to ingest news articles (or other content) from other sources, such as the
+[Galaxy Community Hub](https://github.com/galaxyproject/galaxy-hub).
 
 ---
 
 # People
 
+This is a really tiny app. It should really have been part of `home`.
+
+- Add/edit Galaxy AU team members with the [Person](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/people/models.py) model.
+- Render and display them with the [people.index view](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/people/views.py)
+
+Nothing complicated here.
 
 ---
 
 # Utils
 
+Most of the facilities found in `utils` have been discussed elsewhere. I can only think of one other thing to discuss.
+
+## Notifications
+
+Johan asked if he could receive tool updates in a specific format over Slack for his reporting.
+[utils.notifications](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/utils/notifications.py) serves this specific purpose only.
+These messages currenttly go to the `#galaxy-notifications` channel in the BioCommons BYOD workspace.
+
+- The `notify_tool_update` function is called directly from the [tool update API](#the-news-api)
+- Updates are parsed directly from the article's markdown body
+- A Slack message is posted to look something like this:
+
+![Tool update message in Slack](./img/dev-slack-tool-updates.png)
 
 ---
 
