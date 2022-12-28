@@ -14,6 +14,7 @@ root (`./webapp`):
 
 Other aspects worth reading about:
 
+- [Tests](#tests)
 - [Application settings](#settings)
 - [Logging and error handling](#logging)
 
@@ -497,6 +498,63 @@ These messages currently go to the `#galaxy-notifications` channel in the BioCom
 
 ---
 
+# Tests
+
+Tests are written with standard Django framework components, and are found in the `tests.py` file of each app.
+To keep things DRY we have created `test/data/*.py` files in each app which contain data for creating test model instances.
+
+For example, take a look at [home/test/data/](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/home/test/data):
+
+```py
+from .subsites import TEST_SUBSITES
+
+TEST_NOTICES = [
+    {
+        "data": {
+            "notice_class": "info",
+            "title": "Test Notice 1",
+            "body": "# Test notice body\n\nThe notice body in markdown.",
+            "enabled": True,
+            "is_published": True,
+        },
+        "relations": {
+            "subsites": [TEST_SUBSITES[0]],
+        },
+    },
+    # ...
+```
+
+These dictionaries provides enough data for us to create a bunch of Notices quickly.
+These data are reused from `test/data` modules across apps.
+You'll notice this pattern being used in the `setUp` method across tests:
+
+```py
+for notice in TEST_NOTICES:
+    subsites = notice['relations']['subsites']
+    notice = Notice.objects.create(**notice['data'])
+    for subsite in subsites:
+        subsite = Subsite.objects.get(name=subsite['name'])
+        notice.subsites.add(subsite)
+```
+
+Quite a bit of logic is tested by an [index page test case](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/home/tests.py) which asserts that appropriate content are returned. There are still quite a few areas that lack test coverage, but these are very simple areas that are less likely to break. The `people` app for example has no test coverage, but does so little that it doesn't seem worthwhile writing tests here.
+
+## Test settings
+
+There is a dedicated settings module for test - `webapp.settings.test`.
+This module has been hard-coded into `manage.py` to ensure that the correct settings are always used.
+Currently the only difference with test settings is that a disposable `MEDIA_ROOT` is set (see below).
+
+
+## Global teardown
+
+To implement a global `tearDown` method we have subclassed `django.test.TestCase`.
+This takes care of `MEDIA_ROOT` disposal after tests have been run.
+Otherwise, the MEDIA_ROOT ends up full of media files created by test setup!
+For this reason, all test cases should subclass `webapp.tests.TestCase`, rather than `django.tests.TestCase`.
+
+---
+
 # Settings
 
 We use a pretty conventional setup for modular settings. All settings modules inherit from [webapp/settings/base.py](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/webapp/settings/base.py), and we are typically using either:
@@ -537,6 +595,12 @@ This custom context processor is defined [here](https://github.com/usegalaxy-au/
 
 
 Logging configuration is also defined as part of settings. Read on...
+
+## Test.py
+
+- This module is automatically activated with `python manage.py test`
+- `MEDIA_ROOT` is set to a disposable temp dir
+- See the [testing](#tests) section above for more info
 
 ---
 
