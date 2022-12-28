@@ -88,7 +88,10 @@ def landing(request, subdomain):
         get_template(template)
     except TemplateDoesNotExist:
         return HttpResponseNotFound('<h1>Page not found</h1>')
-    notices = Notice.objects.filter(enabled=True, subsites__name=subdomain)
+    subsite = Subsite.objects.get(name=subdomain)
+    notices = subsite.notice_set.filter(
+        enabled=True,
+    )
     if not request.user.is_staff:
         notices = notices.filter(is_published=True)
     return render(request, template, {
