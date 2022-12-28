@@ -18,7 +18,9 @@ Other aspects worth reading about:
 - [Application settings](#settings)
 - [Logging and error handling](#logging)
 
+<br>
 ---
+<br>
 
 # Home
 
@@ -303,7 +305,9 @@ Once your file exists, you can access it at `site.com/<mytemplate>.html`. That's
 Note that this works great for static pages, but if you want to render some data you might need to write a new view handler.
 
 
+<br>
 ---
+<br>
 
 # Events
 
@@ -376,7 +380,9 @@ Here we do very little:
 
 As suggested before, both `News` and `Event` models share this logic. They actually both share the `EventImage` model too, which is a little misleading. `EventImage` should probably be renamed `ArticleImage`.
 
+<br>
 ---
+<br>
 
 # News
 
@@ -454,7 +460,9 @@ The scraper is scheduled to run every morning by calling a Django `manage.py` co
 In the future we could add other web scraper plugins to ingest news articles (or other content) from other sources, such as the
 [Galaxy Community Hub](https://github.com/galaxyproject/galaxy-hub).
 
+<br>
 ---
+<br>
 
 # People
 
@@ -465,7 +473,9 @@ This is a really tiny app. It should really have been part of `home`.
 
 Nothing complicated here.
 
+<br>
 ---
+<br>
 
 # Utils
 
@@ -496,14 +506,16 @@ These messages currently go to the `#galaxy-notifications` channel in the BioCom
 
 ![Tool update message in Slack](.img/dev-slack-tool-updates.png)
 
+<br>
 ---
+<br>
 
 # Tests
 
 Tests are written with standard Django framework components, and are found in the `tests.py` file of each app.
 To keep things DRY we have created `test/data/*.py` files in each app which contain data for creating test model instances.
 
-For example, take a look at [home/test/data/](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/home/test/data):
+For example, take a look at [home/test/data/notices.py](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/home/test/data/notices.py):
 
 ```py
 from .subsites import TEST_SUBSITES
@@ -525,8 +537,8 @@ TEST_NOTICES = [
 ```
 
 These dictionaries provides enough data for us to create a bunch of Notices quickly.
-These data are reused from `test/data` modules across apps.
-You'll notice this pattern being used in the `setUp` method across tests:
+They are reused in test cases across all apps.
+You'll notice the following pattern being used in the `setUp` method across tests:
 
 ```py
 for notice in TEST_NOTICES:
@@ -537,7 +549,16 @@ for notice in TEST_NOTICES:
         notice.subsites.add(subsite)
 ```
 
-Quite a bit of logic is tested by an [index page test case](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/home/tests.py) which asserts that appropriate content are returned. There are still quite a few areas that lack test coverage, but these are very simple areas that are less likely to break. The `people` app for example has no test coverage, but does so little that it doesn't seem worthwhile writing tests here.
+We can then close the loop on this when writing assertions in our tests:
+
+```py
+self.assertContains(
+    response,
+    TEST_NOTICES[0]['data']['title'],
+)
+```
+
+Quite a bit of logic is tested by an [index page test case](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/home/tests.py) after creating `Notice`, `Event` and `News objects. The test then asserts that appropriate content are returned in the landing page. There are still quite a few areas that lack test coverage, but these the simplest parts of the application that are unlikely to break. For example, the `people` app currently has zero test coverage, but does so little that it doesn't seem worthwhile writing tests here.
 
 ## Test settings
 
@@ -550,20 +571,34 @@ Currently the only difference with test settings is that a disposable `MEDIA_ROO
 
 To implement a global `tearDown` method we have subclassed `django.test.TestCase`.
 This takes care of `MEDIA_ROOT` disposal after tests have been run.
-Otherwise, the MEDIA_ROOT ends up full of media files created by test setup!
-For this reason, all test cases should subclass `webapp.tests.TestCase`, rather than `django.tests.TestCase`.
+Otherwise, the `MEDIA_ROOT` ends up full of media files created by test setup!
+For this reason, most test cases should subclass `webapp.tests.TestCase`, rather than `django.tests.TestCase`.
+If you implement a `tearDown` of your own, remember to call `super().tearDown()`:
 
+```py
+class MyTestCase(TestCase):
+
+    # Setup etc...
+
+    def tearDown(self):
+        # Tear down some stuff
+        super().tearDown()
+
+```
+
+<br>
 ---
+<br>
 
 # Settings
 
 We use a pretty conventional setup for modular settings. All settings modules inherit from [webapp/settings/base.py](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/webapp/settings/base.py), and we are typically using either:
 
-- [dev.py](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/webapp/settings/dev.py) for development
-- [prod.py](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/webapp/settings/prod.py) for deployment
+- [webapp/settings/dev.py](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/webapp/settings/dev.py) for development
+- [webapp/settings/prod.py](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/webapp/settings/prod.py) for deployment
 
 The settings module is set with the env variable `DJANGO_SETTINGS_MODULE` which defaults to `webapp.settings.prod`.
-To use dev settings locally, you want to set `DJANGO_SETTINGS_MODULE=webapp.settings.dev` in your virtual env.
+To use dev settings locally, you need to set `DJANGO_SETTINGS_MODULE=webapp.settings.dev` in your virtual env.
 
 All settings modules rely on building a context from environment variables (contained in a `.env` file) using the `dotenv` library. Most of the content of the settings files are self-explanatory, with a few parts worth documenting.
 
@@ -602,7 +637,9 @@ Logging configuration is also defined as part of settings. Read on...
 - `MEDIA_ROOT` is set to a disposable temp dir
 - See the [testing](#tests) section above for more info
 
+<br>
 ---
+<br>
 
 # Logging
 
