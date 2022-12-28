@@ -19,7 +19,9 @@ Other aspects worth reading about:
 - [Logging and error handling](#logging)
 
 <br>
+
 ---
+
 <br>
 
 # Home
@@ -306,7 +308,9 @@ Note that this works great for static pages, but if you want to render some data
 
 
 <br>
+
 ---
+
 <br>
 
 # Events
@@ -381,7 +385,9 @@ Here we do very little:
 As suggested before, both `News` and `Event` models share this logic. They actually both share the `EventImage` model too, which is a little misleading. `EventImage` should probably be renamed `ArticleImage`.
 
 <br>
+
 ---
+
 <br>
 
 # News
@@ -461,7 +467,9 @@ In the future we could add other web scraper plugins to ingest news articles (or
 [Galaxy Community Hub](https://github.com/galaxyproject/galaxy-hub).
 
 <br>
+
 ---
+
 <br>
 
 # People
@@ -474,7 +482,9 @@ This is a really tiny app. It should really have been part of `home`.
 Nothing complicated here.
 
 <br>
+
 ---
+
 <br>
 
 # Utils
@@ -507,7 +517,9 @@ These messages currently go to the `#galaxy-notifications` channel in the BioCom
 ![Tool update message in Slack](.img/dev-slack-tool-updates.png)
 
 <br>
+
 ---
+
 <br>
 
 # Tests
@@ -587,7 +599,9 @@ class MyTestCase(TestCase):
 ```
 
 <br>
+
 ---
+
 <br>
 
 # Settings
@@ -638,7 +652,9 @@ Logging configuration is also defined as part of settings. Read on...
 - See the [testing](#tests) section above for more info
 
 <br>
+
 ---
+
 <br>
 
 # Logging
