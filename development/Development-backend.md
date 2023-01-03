@@ -162,9 +162,9 @@ In the future, we might add more fields to the `Subsite` model to associate othe
 ## Admin.py
 
 Here we are just modifying Django's default web admin for available models (defined in [models.py](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/home/models.py)).
-Everything is pretty standard Django stuff so shouldn't need much special clarification, but it is a good reference for how the Django admin can be modified to do what you want. Most of the logic here is ordering, filtering and excluding fields.
+Everything is pretty standard Django stuff so shouldn't need much special clarification, but it is a good reference for how the Django admin can be modified to do what you want. Most of the logic here is ordering and filtering of fields.
 
-For UserAdmin (administration of the `User` model), we also specify custom forms (defined in [admin_forms.py](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/home/admin_forms.py)) for the "Add" and "Change" views. This allows us to replace a weird password-hash field (shown by default) with a more useful password change field. The nice thing about this is we don't have to edit or re-write the HTML template, we are just modifying the `Form` class that will be used to render it.
+For `UserAdmin` (administration of the `User` model), we also specify custom forms (defined in [admin_forms.py](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/home/admin_forms.py)) for the "Add" and "Change" views. This allows us to replace a weird password-hash field (the default password widget) with a more useful password change field. The nice thing about this is we don't have to edit or re-write HTML templates, we just modify the `Form` class that will be used for rendering.
 
 
 ## Support requests
@@ -211,8 +211,8 @@ def user_request_tool(request):
 ```
 
 1. Pass the POST data to a new Form object
-2. If the form is valid, do something (often a `form.dispatch` method here)
-3. Return some feedback to the user
+2. If the form is valid, do something (we use a `form.dispatch` method here)
+3. Return some feedback to the user (success/form error)
 4. Or, if it was a GET request, just return a blank form
 
 This demonstrates a good way to structure Django code - use views to carry out web logic, and pass off *other* logic to some other part of the application. In this case, it makes more sense for the "form" related logic to be carried out in `forms.py`. Let's have a look at the dispatch handler. Obviously when a user submits these forms successfully we want GMS to send an email to the helpdesk. So, we have a single `dispatch_form_mail` function to take care of all the generic mail logic in one place:
@@ -230,11 +230,11 @@ def dispatch_form_mail(
     # ...
 ```
 
-This takes care of the very routine process of building multipart email objects, which are dispatched with a retry loop. If this fails three times, it writes the error and text body to the `error` log. In production, this is hooked up to the `#gms-alerts` Slack channel which the devs should be subscribed to. This has saved our butts a few times because failed form submissions come through Slack, rather than being lost.
+This takes care of the very routine process of building multipart email objects, which are dispatched with a retry loop. If this fails three times, it writes the error and text body to the `error` log. In production, this is hooked up to the `#gms-alerts` Slack channel which the devs should be subscribed to. This has saved our butts a few times because failed form submissions come through Slack, rather than being lost or buried in log files.
 
-You will also notice that we are sending mail with the `utils.postal` module. It turns out that sending mail with the *Postal* mail server is REALLY fussy about headers, so we have written a `send_mail` wrapper to make sure this goes smoothly. With any other mail server we could just use `email.send`, as the code suggests.
+You will also notice that we are sending mail with the `utils.postal` module. It turns out that the *Postal* mail server is REALLY fussy about SMTP headers, so we have written the `utils.postal.send_mail` wrapper to make sure this goes smoothly. With any other mail server we could just use `email.send`, as the code suggests.
 
-> As I've noted in the code above, this function should probably run asyncronously on a worker thread so that web threads are not wasting their precious time sending mail. But they send mail pretty fast, and are blocked for less than a second which is fairly acceptable. Since we don't have users submitting these forms constantly, we can easily get away with this. However, it would be very wise to limit the amount of POST requests that can come from an IP address to prevent abuse of these endpoints.
+> As I've noted in the code above, this function should probably run asyncronously on a worker thread so that web threads are not wasting their precious time sending mail. But they send mail pretty fast, and are blocked for less than a second which is fairly acceptable. Since we don't have users submitting these forms constantly, we can easily get away with this. However, it would be very wise to limit the amount of POST requests per IP address to prevent abuse of these endpoints.
 
 Ok, let's take a look at the `dispatch` method for the `ResourceRequestForm` (tool/dataset requests):
 
@@ -263,14 +263,14 @@ Our `dispatch_form_mail` handler lets us write these nice, thin dispatch methods
 2. Call `dispatch_form_mail`, passing rendered templates for both a text and HTML mail body
 
 
-**A special case - AlphafoldRequestForm**
+### A special case - `AlphafoldRequestForm`
 
-We created a request form for users to request access to the AlphaFold tool. This form follows the same logic as the other, but with a few checks added in to reduce the admin burden of responding to invalid requests. The submitted email address should be:
+We created a request form for users to request access to the AlphaFold tool. This form is similar to the others, but with a few checks to reduce the admin burden of invalid requests. The submitted email address should be:
 
 1. A registered AU institution address (defined [here](https://site.usegalaxy.org.au/list-of-institutions.html))
 2. A registered usegalaxy.org.au user
 
-1. We can take a look `AlphafoldRequestForm` in [forms.py](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/home/forms.py) to see the solution, where we have added some logic to the `Form.clean` method:
+3. We can take a look `AlphafoldRequestForm` in [forms.py](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/home/forms.py) to see the solution, where we have added some logic to the `Form.clean` method:
 
 ```py
 class AlphafoldRequestForm(forms.Form):
@@ -294,7 +294,7 @@ class AlphafoldRequestForm(forms.Form):
 
 Again, we are creeping into logic that is not strictly form-related so this has been exported to the [utils.institution](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/utils/institution.py) module, keeping the logic here clean and easy to read. This module has a few simple functions that cross-reference the submitted value against an institutional email list read from JSON files.
 
-2. For the Galaxy account issue, we again export the logic to `utils` with the `is_registered_galaxy_email` function. This uses the BioBlend library to check whether an account exists on usegalaxy.org.au with the submitted email address. This has to be handled carefully - returning a "user not found" message would enable phishing of Galaxy account email addresses through this form. Instead, we return "success" in either case and inform the user *by email* that their request couldn't be completed.
+4. For the Galaxy account issue, we export the logic to `utils.galaxy.is_registered_galaxy_email`. This function uses the [BioBlend](https://github.com/galaxyproject/bioblend) library to check whether the submitted email address matches a usegalaxy.org.au account. This has to be handled carefully - returning a "user not found" message would enable phishing of Galaxy account email addresses through this form. Instead, we return "success" in either case and inform the user *by email* that their request couldn't be completed.
 
 
 ## Arbitrary pages
@@ -304,7 +304,7 @@ Any URL ending with `*.html` will be served with the `page` view handler. To cre
 
 Once your file exists, you can access it at `site.com/<mytemplate>.html`. That's it.
 
-Note that this works great for static pages, but if you want to render some data you might need to write a new view handler.
+Note that this works great for static pages, but if you want to render some data you might need to write a dedicated view to fetch and pass the data.
 
 
 <br>
