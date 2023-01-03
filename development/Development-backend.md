@@ -43,7 +43,7 @@ urlpatterns = [
     # ...
 ```
 
-Great, so we can see how this view is rendered by checking out the `index` function in `home/views.py`:
+We can see how this view is rendered by checking out the `index` function in `home/views.py`:
 
 ```py
 def index(request, landing=False):
@@ -71,19 +71,19 @@ def index(request, landing=False):
     })
 ```
 
-For what seems like a fairly static page there is actually quite a lot to look at here. We fetch records from the database through the `News`, `Event` and `Notice` models and pass them to `render` with the appropriate HTML template. You can check out `index.html` to see how these vars (`notices`, `news_items` etc.) are rendered. The `landing` variable should actually be deprecated now, since it is no longer used by the frontend.
+For what seems like a fairly static page there is actually quite a lot to look at here. We fetch records from the database through the `News`, `Event` and `Notice` models and pass them to `render()` with the appropriate HTML template. You can check out `index.html` to see how these vars (`notices`, `news_items` etc.) are rendered. The `landing` variable should actually be deprecated now, since it is no longer used by the frontend.
 
-> What we cover above is a very standard flow for creating or updating a webpage. We usually know the URL from interacting with the website, so urls.py will lead us to the responsible function in views.py. From here, data logic is exported to models.py, form logic to forms.py and other complex logic to various other places. But views.py is very much the root of our request-handling logic.
+> What we cover above is a very standard flow for creating or updating a webpage. We usually know the URL from interacting with the browser, so urls.py will lead us to the request handler in views.py. From here, data logic is exported to models.py, form logic to forms.py and other complex logic to various other places. But views.py is very much the root of our request-response cycle. It is the "controller" in MVC architecture.
 
 **A few things to note here:**
 
-- Tool updates are actually just a special kind of news item that is displayed separately.
+- Tool updates are just a special kind of news item that is displayed separately.
 - For public (non-staff) users we filter out unpublished material. For admins, these are displayed with a "red eye" icon.
-- This view is for the `main` subsite, so we only display Notice records for this subsite. Other subsites (e.g. `genome` can have their own Notices).
+- This view is for the `main` subsite, so we only display Notices posted to this subsite. [Other subsites](#subsites) (e.g. `genome`) can have their own Notices.
 
 ### Alternative landing pages
 
-As you would expect, the index page renders the main landing page. If we want to work on rendering of other landing pages, e.g. for subsites, we need to look at the `landing` view. A glance at `urls.py` shows us that this URL path (e.g. `/landing/genome`) is parsed to give us the `subdomain` name:
+As you would expect, the index page renders the main landing page. For rendering other landing pages (e.g. for subsites), we need to look at the `landing` view. A glance at `urls.py` shows us that the URL path (e.g. `/landing/genome`) is parsed to give us the `subdomain` name. This is then passed to the view function:
 
 ```py
 def landing(request, subdomain):
@@ -104,15 +104,15 @@ def landing(request, subdomain):
     })
 ```
 
-To keep things clean and scalable here, we use a single view to render all subsite landing pages. As you can see, the only data passed to the templates is Notices. For now this is fine, as these pages will mostly contain static content, but in the future we might want to pass some other data. For more complex cases it would be easier to break them out into a dedicated view function, as with `index`.
+To keep things [DRY](https://zapier.com/blog/dont-repeat-yourself/) here, we use a single view to render all subsite landing pages. As you can see, the only data passed to the templates is Notices. For now this is fine, as these pages will mostly contain static content, but in the future we might want to pass some other data. For more complex cases it's better to break them out into a dedicated view function, as with `index`.
 
 
 ## Subsites
 
-A.K.A "subdomains" / "community domains"...
+> A.K.A "subdomains" / "community domains"...
 
 Most of the administration/creation of subsites is done on Galaxy AU itself. GMS has a very thin model layer to facilitate the display of multiple landing page.
-The framework above shows how alternate landing pages are returned for a given domain. Pretty simple. But one small piece has not been mentioned, which allows cross-posting of Notices across landing pages: the `Subsite` model:
+The framework above shows how alternate landing pages are returned for a given domain. Pretty simple. But one small piece has not been mentioned which allows cross-posting of Notices across landing pages: the `Subsite` model:
 
 ```py
 # home/models.py
@@ -156,7 +156,7 @@ This allows us to make this query in `views.py`:
 Notice.objects.filter(enabled=True, subsites__name=subdomain)
 ```
 
-In the future, we might add more fields to the `Subsite` model to associate other data with them.
+In the future, we might add more fields to the `Subsite` model to associate other data with subites.
 
 
 ## Admin.py

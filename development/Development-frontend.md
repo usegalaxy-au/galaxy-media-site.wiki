@@ -271,10 +271,10 @@ can see these being used in
 
 ---
 
-### Adding arbitrary HTML pages
+### Add an arbitrary HTML page
 
 If you would like to add a page with some static HTML content, there is an
-simple mechanism to do that already. Just add your HTML file into
+simple mechanism to do that. Just add your HTML file into
 [webapp/home/templates/home/pages](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/pages)
 and it can be accessed at `mysite.com/newpage.html`. See
 [list-of-institutions.html](https://github.com/usegalaxy-au/galaxy-media-site/tree/main/webapp/home/templates/home/pages/list-of-institutions.html)
@@ -352,7 +352,8 @@ These are basic bootstrap froms, with a sprinking of JavaScript to make them
 clean and intuitive. At the bottom of each of the three HTML templates you will
 see some inline JavaScript which defines the behaviour of the forms fields with
 JQuery. For example, they all have this submit behaviour, which disables the
-submit button and replaces the button text with a loading animation:
+submit button (to prevent further clicks) and replaces the button text with a
+loading animation:
 
 ```js
 // support.html:78

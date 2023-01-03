@@ -98,13 +98,13 @@ SLACK_MENTION_USER_ID=UXXXXXXXXX
 # For tool update notifications:
 SLACK_API_URL=https://hooks.slack.com/services/<XXXXX>/<XXXXX>/<XXXXX>
 
-# I suggest setting these to point to a Mailtrap.io instance:
+# I suggest setting these to point to a Mailtrap.io instance if you want to test mail:
 MAIL_SMTP_PORT=25
 MAIL_HOSTNAME=mail.mysite.com
 MAIL_SMTP_USERNAME=admin
 MAIL_SMTP_PASSWORD=secret
 
-# Can just leave these
+# Probably leave these
 MAIL_FROM_ADDRESS=noreply@mysite.com
 MAIL_TO_ADDRESS=helpdesk@mysite.com
 MAIL_USE_TLS=true
@@ -140,7 +140,7 @@ once you have created and logged in with a
 
 Django project root: `galaxy-media-site/webapp`
 
-Like most modern Django projects, the backend has been split into apps to separate
+Like most modern Django projects, the backend has been split into "apps" to separate
 the logic and make it easier to navigate. App folders can be found in the
 project root:
 
@@ -149,7 +149,7 @@ project root:
 - `news` - list and display news items, news feed web scrapers (e.g. BioCommons)
 - `people` - the Galaxy team
 
-There is also a `utils` folder for general utilities that don't belong to any
+There is also a `utils` mofule for general utilities that don't belong to any
 particular app and are reused throughout the project.
 
 Read more on the [Backend page](./Development-backend.md)

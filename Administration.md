@@ -58,6 +58,7 @@ The admin panel (`/admin`) can be accessed from the navbar if you are logged in 
 1. A superuser login should be created when the site is deployed for the first time. If there are no known admin logins to the site, you'll need to SSH into the server and create one on the command line. This will prompt you to enter a username and password for the new account:
 
     ```sh
+    source <virtualenv>/bin/activate
     cd <site-root>/webapp
     python manage.py createsuperuser
     ```
