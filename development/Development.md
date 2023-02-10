@@ -95,8 +95,8 @@ SLACK_API_KEY=xoxb-XXXXX
 SLACK_CHANNEL_ID=XXXXXXXXX
 SLACK_MENTION_USER_ID=UXXXXXXXXX
 
-# For tool update notifications:
-SLACK_API_URL=https://hooks.slack.com/services/<XXXXX>/<XXXXX>/<XXXXX>
+# For tool update notifications (comma separated list):
+SLACK_API_URLS=https://hooks.slack.com/services/<XXXXX>/<XXXXX>/<XXXXX>
 
 # I suggest setting these to point to a Mailtrap.io instance if you want to test mail:
 MAIL_SMTP_PORT=25
