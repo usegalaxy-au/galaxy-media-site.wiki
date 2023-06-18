@@ -33,7 +33,7 @@ learn and is used for several satellite projects in the Galaxy Community.
 
 - Please format all Python code to PEP8
 - Fork, branch and make a pull request
-- Currently there are no tests, but we should aspire to getting some coverage in the `tests.py` for each app
+- If appropriate, add a unit test to `<appname>/tests.py`
 
 ---
 
@@ -47,27 +47,37 @@ virtualenv (instructions are OS-specific).
 ```sh
 git clone https://github.com/usegalaxy-au/galaxy-media-site.git
 
+# This is the project root, place your venv here if using virtualenv
 cd galaxy-media-site
-# This is the project root, place your venv here if using virtualenv:
 
+# Example for using virtualenv:
+# Check and install virtualenv if you don't already have it installed
+which virtualenv
+pip install virtualenv
+
+# Setup virtualenv with the name `venv` in the project root.
+virtualenv venv
+
+# (optional) Deactivate conda here (if active) as we're using virtualenv.
+conda deactivate
+
+# Add the following environment variable to the end of the activate script.
+# This tells Django to run in dev mode.
+echo "export DJANGO_SETTINGS_MODULE=webapp.settings.dev" >> venv/bin/activate
+
+# Activate the virtual environment
+. venv/bin/activate
+
+# Install python dependencies
 pip install -r requirements.txt
 ```
 
 **Database**
 
-We need to create a PostgreSQL user and database for the application to use.
-This is somewhat platform-specific but I'll assume that you're on Linux and
-have PostrgreSQL installed. We are going to name the user and database `webapp`
-but you can call them whatever you like.
-
-```
-sudo -u postgres createdb webapp
-sudo -u postgres createuser webapp
-sudo -u postgres psql
-
-postgres=# ALTER ROLE webapp WITH PASSWORD 'secret';
-postgres=# GRANT ALL PRIVILEGES ON DATABASE webapp TO webapp;
-```
+When running in dev mode, GMS will use the sqlite3 backend so you don't have
+to do anything else here. A `db.sqlite3` file should be created when you first
+run the application. If you get errors when running the app, make sure that
+the settings module is set to `webapp.setting.dev`.
 
 **Environment**
 
@@ -122,9 +132,6 @@ python manage.py migrate
 
 # Run a development server and check it out in a browser
 python manage.py runserver
-
-# For static file serving, you may need to run with insecure:
-python manage.py runserver --insecure
 ```
 
 At this point the application should run, but the database will be empty.
