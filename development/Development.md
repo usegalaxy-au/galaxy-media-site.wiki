@@ -160,3 +160,17 @@ There is also a `utils` mofule for general utilities that don't belong to any
 particular app and are reused throughout the project.
 
 Read more on the [Backend page](./Development-backend.md)
+
+---
+
+### Running tests
+
+All tests are written with `Django.TestCase` - see tests.py file in app folders.
+Writing tests is simple, following unittest convention. Refer to the
+[Django docs](https://docs.djangoproject.com/en/4.2/topics/testing/overview/).
+
+Running tests is easy:
+
+```sh
+python manage.py test
+```
