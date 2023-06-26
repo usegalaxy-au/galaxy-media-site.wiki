@@ -163,6 +163,27 @@ Read more on the [Backend page](./Development-backend.md)
 
 ---
 
+### Pulling changes on the host
+
+If your GMS server has been configured with the Ansible playbook included in the
+repo, it should have installed an `update.sh` script in the home directory. This
+makes upgrading the site easy after updates have been pushed to `main`:
+
+```sh
+ssh <my-gms-server>
+./update.sh
+```
+
+This script takes care of the following tasks:
+- `source venv/bin/activate` (activate virtual env)
+- `git pull`
+- `python manage.py migrate`
+- `python manage.py collectstatic`
+- ensure ownership of `webapp/logs` + `webapp/media` by `www-data` user
+- restart systemd service
+
+---
+
 ### Running tests
 
 All tests are written with `Django.TestCase` - see tests.py file in app folders.
