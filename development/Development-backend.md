@@ -294,7 +294,7 @@ class AlphafoldRequestForm(forms.Form):
 
 Again, we are creeping into logic that is not strictly form-related so this has been exported to the [utils.institution](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/utils/institution.py) module, keeping the logic here clean and easy to read. This module has a few simple functions that cross-reference the submitted value against an institutional email list read from JSON files.
 
-4. For the Galaxy account issue, we export the logic to `utils.galaxy.is_registered_galaxy_email`. This function uses the [BioBlend](https://github.com/galaxyproject/bioblend) library to check whether the submitted email address matches a usegalaxy.org.au account. This has to be handled carefully - returning a "user not found" message would enable phishing of Galaxy account email addresses through this form. Instead, we return "success" in either case and inform the user *by email* that their request couldn't be completed.
+4. For the Galaxy account issue, we export the logic to `utils.galaxy.is_registered_email`. This function uses the [BioBlend](https://github.com/galaxyproject/bioblend) library to check whether the submitted email address matches a usegalaxy.org.au account. This has to be handled carefully - returning a "user not found" message would enable phishing of Galaxy account email addresses through this form. Instead, we return "success" in either case and inform the user *by email* that their request couldn't be completed.
 
 
 ## Arbitrary pages
