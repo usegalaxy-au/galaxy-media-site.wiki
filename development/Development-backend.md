@@ -579,22 +579,22 @@ This module has been hard-coded into `manage.py` to ensure that the correct sett
 Currently the only difference with test settings is that a disposable `MEDIA_ROOT` is set (see below).
 
 
-## Global teardown
+## Global setup/teardown
 
-To implement a global `tearDown` method we have subclassed `django.test.TestCase`.
+To implement a global `setUp`/`tearDown` method we have subclassed `django.test.TestCase`.
 This takes care of `MEDIA_ROOT` disposal after tests have been run.
 Otherwise, the `MEDIA_ROOT` ends up full of media files created by test setup!
-For this reason, most test cases should subclass `webapp.tests.TestCase`, rather than `django.tests.TestCase`.
-If you implement a `tearDown` of your own, remember to call `super().tearDown()`:
+We have also implemented a global `setUp` that sets the log level to `ERROR` so
+that unittest output does not get littered with log statements.
+To inherit these generic methods, test cases should subclass `webapp.tests.TestCase`, rather than `django.tests.TestCase`.
+If you implement a `setUp`/`tearDown` of your own, remember to call e.g. `super().setUp()`:
 
 ```py
 class MyTestCase(TestCase):
 
-    # Setup etc...
-
-    def tearDown(self):
-        # Tear down some stuff
-        super().tearDown()
+    def setUp(self):
+        super().setUp()
+        # Your setup code here...
 
 ```
 
