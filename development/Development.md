@@ -21,6 +21,8 @@ on YouTube.
 If you are not familiar with Python, give yourself an additional week and
 [start here](https://www.youtube.com/watch?v=eXBD2bB9-RA&list=PLQVvvaa0QuDeAams7fkdcwOGBpGdHpXln&ab_channel=sentdex).
 
+If you're looking to create a new Lab/Subsite, [there are docs just for that](./Development-subsites)
+
 By design, the codebase leans heavily on conventional Django mechanisms. This
 means that as long as you understand how Django works, you should understand how
 this application works. If you are not familiar with Django and want to
