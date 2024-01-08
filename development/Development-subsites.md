@@ -2,8 +2,10 @@
 
 Subsite (lab) landing pages are built and served from the Galaxy Media Site under
 `/landing/<lab-name>`. GMS has a framework for building new labs pages in a
-consistent and reproducible manner, with a schema written in Python. It goes
-something like this:
+consistent and reproducible manner, with a schema written in Python. A basic
+understanding of Python is required to contribute to this content, but can be
+done by a non-developer (especially if they have Git familiarity).
+The schema goes something like this:
 
 ```py
 # As defined in sections.py:
