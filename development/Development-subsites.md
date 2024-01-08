@@ -55,7 +55,7 @@ content = [
 The `button_link` or `view_link` can be omitted to hide that button.
 The above schema will render a webpage that looks something like this:
 
-![Example lab webpage rendered from Python content](./.img/subdomain-section.png)
+![Example lab webpage rendered from Python content](.img/subdomain-section.png)
 
 For examples of the above, please see [genome/content/assembly.py](./webapp/home/subdomains/genome/content/assembly.py).
 
