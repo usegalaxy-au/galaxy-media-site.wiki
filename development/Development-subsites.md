@@ -54,6 +54,11 @@ content = [
 ]
 ```
 
+Some sections (e.g. "Help") will benefit from having a longer description with
+more complex HTML:
+
+https://github.com/usegalaxy-au/galaxy-media-site/blob/34998ce45cd0fa9725292c4718914ba4804b6ba4/webapp/home/subdomains/genome/content/annotation.py#L251C1-L275C7
+
 The `button_link` or `view_link` can be omitted to hide that button.
 The above schema will render a webpage that looks something like this:
 
