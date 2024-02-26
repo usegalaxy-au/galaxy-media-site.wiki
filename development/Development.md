@@ -34,7 +34,11 @@ learn and is used for several satellite projects in the Galaxy Community.
 ### Contributing
 
 - Please format all Python code to PEP8
-- Fork, branch and make a pull request
+- Fork, branch `dev` and make a pull request to `dev`
+- The `dev` branch is merged to `main` when tested on the [dev site](https://dev-site.gvl.org.au)
+- Github workflows run test and deploy `dev` and `main` branches on commit/PR
+- `dev` -> [dev-site.gvl.org.au](https://dev-site.gvl.org.au)
+- `main` -> [site.usegalaxy.org.au](https://site.usegalaxy.org.au)
 - If appropriate, add a unit test to `<appname>/tests.py`
 
 ---
