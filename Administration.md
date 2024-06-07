@@ -80,7 +80,7 @@ Notices can be managed through the Notice model in the Admin panel - `/admin/hom
 
 - Create new Notices
 - Modify and recycle existing Notices
-- Switch Notice state between "enabled" and "disabled"
+- Switch Notice state between "enabled" and "disabled" or "published"
 
 ![notice list view](.img/admin-notice-list.png)
 
@@ -94,45 +94,56 @@ Set a Notice as "Enabled" to display it on the landing page. This one has the `i
 
 You can enable and display multiple notices, and they will be listed in the order they appear in the Admin panel list view. You can influence the order with the `order` field on the "Change Notice" form (see **Fields** below). The second Notice here has the `danger` class.
 
+*Note that the 'danger' and 'image' classes have been deprecated; only 'info' and 'warning' classes are now available.*
+
 ![multiple notices on landing page](.img/galaxy-landing-notices.png)
 
 <br>
-
-Often you will want to show a banner-style image as a notice (see "Media Images" to upload an image). In this case you probably want to omit the class and title and style the image in an HTML tag:
-
-![add an image as a notice](.img/admin-image-notice.png)
-
-<br>
-
-...results in:
-
-![an image displayed in a notice](.img/galaxy-landing-notice-image.png)
-
 
 ### Field reference
 
 - **Class**: Notices have four "classes" that will affect the colour of the displayed notice:
     - Info
     - Warning
-    - Danger
-    - None (no styling applied)
+    - *Danger (deprecated)*
+    - *Image (deprecated)*
 
 
 - **Title**: a title to be displayed on the notice.
-- **Display title**: For displaying an image only, uncheck this option to hide the title.
-- **Body**: a message for the body, written as valid markdown.
+- **Display title**: For static notices, uncheck this option to hide the title.
+- **Short description**: Message to be shown on the rotating headline.
+- **Body**: a message for the body, written as valid markdown/HTML. This will be displayed on a dedicated webpage for the notice, so can be any length and HTML content.
 - **Material icon**: a valid identifier for a Google Material Icons icon - this allows you to choose between thousands of icons to display beside the notice title. It takes just a few seconds to [search and pick one](https://fonts.google.com/icons) - identifiers are shown below the icons.
 - **Enabled**: Enable a notice for it to be displayed at the top of the landing page.
 - **Order**: Multiple enabled notices can be shown in ascending numerical order, based on this value. Notices with a blank `order` will be shown last.
 - **Published**: Notices will be visible to admins only until this is checked. This allows you to safely view and revise content before publishing.
+- **Static display**: in addition to being shown as a rotating headline notice, a static block display will be shown for high-profile notices e.g. upcoming downtime.
+- **Subsites**: Select which subsites (Labs) the notice will be shown on.
+
+---
+
+## Cover Images
+
+These were created to replace *image* class Notices, and are mainly used to insert banner-style images on the landing page. Simply upload an image, choose a display method and optionally provide a link URL for when the user clicks on the image. Unlike notices, only one cover image will be provided per request (randomly chosen). This allows many Cover Images to be shown without cluttering the landing page and makes the page more engaging as content changes on each page load.
+
+### Field reference
+
+- **Title**: a short title for the image, to be used for accessibility purposes on the webpage.
+- **Image**: an image to upload, which should generally be banner-shaped (1000x300).
+- **Link URL**: a link for when users click on the image.
+- **Max height (px)**: For image display, this will be the maximum height (better for square images).
+- **Auto full width**: Overrides the above by displaying the image at full page width.
+- **Enabled**: Enable a Cover Image for it to be displayed at the top of the landing page. Disabled images are not displayed anywhere.
+- **Published**: Images will be visible to admins only until this is checked. This allows you to safely view and revise content before publishing.
+- **Subsites**: Select which subsites (Labs) the image will be shown on.
 
 ---
 
 ## Media Images
 
-These were created specifically for uploading images to be hosted by GMS. After uploading an image, it will be listed with a URI that you can reference the image with.
+These were created specifically for uploading images to be hosted by GMS. After uploading an image, it will be listed with a URI that you can reference the image with. Note that an uploaded image will not be displayed anywhere on the site without being linked to.
 
-If you want to add an image to some markdown, you can upload it here first. This is useful for Notice images if an online source for your image doesn't exist. You could also use them for a frequently used Event or News image, so you can upload once and reference many times throughout the site.
+If you want to add an image to the markdown of a post, you can upload it here first. This is useful for adding an image to a Notice body if an online source for the image doesn't exist. You could also use them for a frequently used Event or News image, so you can upload once and reference many times throughout the site.
 
 Of course, you can upload images on GMS and reference them anywhere, like in an email body or a Github page. Just reference them as `<SITE_URL>/media/uploads/images/myimage.png`.
 
@@ -161,6 +172,8 @@ The usual "profile" fields: name, position, email, location. First and last name
 ---
 
 ## Event posts
+
+*N.B. events are currently unlinked from the main site as event posts are not maintained.*
 
 Events have the most elaborate content entry as there are many of attributes to capture. There is also a mechanism to upload images to be rendered into the body markdown in the Event form. When you logged in as an admin you will notice that the Event and News forms are accessible as buttons on public pages (public users do not see these links):
 
@@ -194,7 +207,7 @@ Events have the most elaborate content entry as there are many of attributes to 
 - **Event images**: Upload images to be linked in the body markdown.
 
 ### Tagging images in markdown
-The way this is implemented is *somewhat* hacky and could be improved. But it's not hard to do. Just upload an image or three to the "Event images" field and enter corresponding image tags in the body markdown like so:
+The way this is implemented is *somewhat* hacky and could be improved, but it's not hard to do. Just upload an image or two to the "Event images" field and enter corresponding image tags in the body markdown like so:
 
 ```markdown
 # A great day to be alive
