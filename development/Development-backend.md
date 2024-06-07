@@ -530,7 +530,7 @@ To keep things DRY we have created `test/data/*.py` files in each app which cont
 For example, take a look at [home/test/data/notices.py](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/home/test/data/notices.py):
 
 ```py
-from .subsites import TEST_SUBSITES
+from .subsites import TEST_LABS
 
 TEST_NOTICES = [
     {
@@ -542,7 +542,7 @@ TEST_NOTICES = [
             "is_published": True,
         },
         "relations": {
-            "subsites": [TEST_SUBSITES[0]],
+            "subsites": [TEST_LABS[0]],
         },
     },
     # ...
