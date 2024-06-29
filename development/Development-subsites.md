@@ -39,7 +39,7 @@ sections = [
             {
                 "id": str,            # e.g. "tools"
                 "title": str,         # e.g. "Tools"
-                "heading_html": str,  # accepts inline HTML e.g. <code> <b> <i> <a>
+                "heading_md": str,  # accepts inline HTML e.g. <code> <b> <i> <a>
                 "content": content,
             },
             # ... Each of the above will make a new tab in this section
@@ -51,8 +51,8 @@ sections = [
 # As defined in content/*.py:
 content = [
     {
-        "title_html": str,        # inline HTML
-        "description_html": str,  # inline HTML; should be a <p>; can have internal line breaks etc.
+        "title_md": str,        # inline HTML
+        "description_md": str,  # inline HTML; should be a <p>; can have internal line breaks etc.
         "inputs": [
             {
                 'datatypes': [str, ],  # List of accepted Galaxy datatypes for this input
@@ -66,10 +66,10 @@ content = [
         ],
         # Optional fields:
         "button_link": str,  # URL for run button e.g. Galaxy tool link
-        "button_html": str,  # defaults to "play" icon
+        "button_md": str,  # defaults to "play" icon
         "button_tip": str,   # tooltip text; defaults to "Run tool"
         "view_link": str,    # URL for view button e.g. workflowhub link
-        "view_html": str,    # defaults to "eye" icon
+        "view_md": str,    # defaults to "eye" icon
         "view_tip": str,     # tooltip text; defaults to None
     },
     # ... Each of the above will make an accordion item
@@ -81,8 +81,8 @@ more inline HTML, for example:
 
 ```py
     {
-        "title_html": 'Can I use Apollo to  share and edit the annotated genome?',
-        "description_html": """
+        "title_md": 'Can I use Apollo to  share and edit the annotated genome?',
+        "description_md": """
             <p>
                 Apollo is web-browser accessible system that lets you conduct real-time collaborative curation and editing of genome annotations.
               </p>
@@ -103,7 +103,7 @@ more inline HTML, for example:
             </p>
         """,
         "button_link": "https://support.biocommons.org.au/support/solutions/articles/6000244843-apollo-for-collaborative-curation-and-editing",
-        "button_html": "More info",
+        "button_md": "More info",
     }
 ```
 
