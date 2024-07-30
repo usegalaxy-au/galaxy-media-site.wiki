@@ -56,13 +56,9 @@ git clone https://github.com/usegalaxy-au/galaxy-media-site.git
 # This is the project root, place your venv here if using virtualenv
 cd galaxy-media-site
 
-# Example for using virtualenv:
-# Check and install virtualenv if you don't already have it installed
-which virtualenv
-pip install virtualenv
-
 # Setup virtualenv with the name `venv` in the project root.
-virtualenv venv
+# Install python3.12
+python3.12 -m venv venv
 
 # (optional) Deactivate conda here (if active) as we're using virtualenv.
 conda deactivate
