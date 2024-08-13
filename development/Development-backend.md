@@ -456,7 +456,7 @@ The scraper is scheduled to run every morning by calling a Django `manage.py` co
 
 - [The web scraper](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/news/scrape/biocommons.py)
 - [The management command](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/webapp/news/management/commands/scrape_news.py)
-- [Cron job setup](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/deploy/ansible/roles/webapp/tasks/main.yml)
+- [Cron job setup](https://github.com/usegalaxy-au/galaxy-media-site/blob/main/deploy/ansible/roles/webapp/tasks/base.yml)
 
 ```
 # The crontab entry
