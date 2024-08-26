@@ -43,6 +43,32 @@ learn and is used for several satellite projects in the Galaxy Community.
 
 ---
 
+### GitPod Preview
+
+If you don't want to go through local development setup, you can try using the
+GitPod preview.
+
+- Create a pull-request against the `dev` branch with your work.
+- After a few moments you should see a "GitHub preview" link in a bot comment.
+- The link will take you to GitPod - you will need to sign up for a GitPod account.
+- When you open the workspace, GitPod will begin automatically setting up. You will
+  see code being run in the terminal.
+- Be patient, after a minute or so you should see a popup in the bottom right
+  corner with three buttons.
+- Click the "View in browser" button to open the running application in a new tab.
+
+**Making further changes**
+
+After seeing your work live in GitPod, chances are that you want to fix some things.
+
+- You can make further changes in the GitPod environment, just refresh the website
+  tab to see the changes.
+- When you are happy with some changes, make sure to **commit** and **push** the
+  changes. This can be done in the GitPod Editor's Git tab (left bar, third icon down)
+  very easily.
+
+---
+
 ### Developer setup
 
 **Clone and install**
