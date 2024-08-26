@@ -53,9 +53,11 @@ GitPod preview.
 - The link will take you to GitPod - you will need to sign up for a GitPod account.
 - When you open the workspace, GitPod will begin automatically setting up. You will
   see code being run in the terminal.
-- Be patient, after a minute or so you should see a popup in the bottom right
-  corner with three buttons.
-- Click the "View in browser" button to open the running application in a new tab.
+- Have a cup of tea while the workspace builds itself. After a minute should see
+  a popup in the bottom right corner with three buttons.
+- Click the "Open browser" button to open the running application in a new tab.
+- Alternatively, you can "Make Public" if you want the website URL to work for
+  anyone (e.g. you want to share it with the team, or in the PR).
 
 **Making further changes**
 
