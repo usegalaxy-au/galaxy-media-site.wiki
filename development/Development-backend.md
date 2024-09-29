@@ -460,7 +460,7 @@ The scraper is scheduled to run every morning by calling a Django `manage.py` co
 
 ```
 # The crontab entry
-0 9 * * * cd /srv/webapp && /home/ubuntu/galaxy-content-site/.venv/bin/python manage.py scrape_news
+0 9 * * * cd /srv/galaxy-media-site/webapp && /home/ubuntu/galaxy-content-site/.venv/bin/python manage.py scrape_news
 ```
 
 In the future we could add other web scraper plugins to ingest news articles (or other content) from other sources, such as the

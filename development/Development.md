@@ -122,8 +122,8 @@ DJANGO_SECRET_KEY="secret"
 HOSTNAME=127.0.0.1:8000
 
 # Match the DB you just created:
-DB_NAME=webapp
-DB_USER=webapp
+DB_NAME=gms
+DB_USER=gms
 DB_PASSWORD="secret"
 
 # Delete these unless you have a need to set them:
