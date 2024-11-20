@@ -57,7 +57,8 @@ GitPod preview.
   a popup in the bottom right corner with three buttons.
 - Click the "Open browser" button to open the running application in a new tab.
 - Alternatively, you can "Make Public" if you want the website URL to work for
-  anyone (e.g. you want to share it with the team, or in the PR).
+  anyone (e.g. you want to share it with the team, or in the PR). If you do this,
+  you'll find the public link in the "Ports" tab in the GitPod terminal.
 
 **Making further changes**
 
